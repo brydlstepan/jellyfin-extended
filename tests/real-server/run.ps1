@@ -451,6 +451,18 @@ try {
     $status = Get-StatusCode POST '/Extended/Settings' $admin
     Pass-Fail 'No value is refused' (($status -eq 400) -and (Get-OneClick)) "status=$status"
 
+    '--- Hide Forgot Password'
+    function Hides-Forgot { (Get-Raw '/web/' @{}).Text.Contains('btnForgotPassword') }
+    Pass-Fail 'It is off by default' (-not (Hides-Forgot)) ''
+    Call POST '/Extended/Settings?hideForgotPassword=true' $admin $null | Out-Null
+    Pass-Fail 'On, with no restart: the page hides the button' (Hides-Forgot) ''
+    Pass-Fail 'One-click sign-in is kept' (Get-OneClick) (Get-OneClick)
+    # A browser isn't available here, so this checks the names the style relies on.
+    foreach ($needed in 'btnForgotPassword', 'visualLoginForm', 'readOnlyContent') {
+        $files = docker exec $container sh -c "grep -l $needed /jellyfin/jellyfin-web/*.js"
+        Pass-Fail "The web client still has $needed" ([bool]$files) ''
+    }
+
     Admin-Set 'phone' 'Off'
 
     '--- Restart'
@@ -461,6 +473,7 @@ try {
     Pass-Fail 'HDR off survives a restart' ((Get-Mode 'off') -eq 'Off') (Get-Mode 'off')
     Expect-Playback 'HDR off still transcodes after a restart' 'off' $hdr10 (Web-Profile) $true
 
+    Pass-Fail 'Hiding Forgot Password survives a restart' (Hides-Forgot) ''
     Pass-Fail 'One-click sign-in survives a restart' ((Marked (Get-Raw '/Users/Public' @{}).Text) -eq 'open') (Get-OneClick)
     $on = Get-Raw '/Users/Public' @{}
     Set-OneClick 'false'

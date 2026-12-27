@@ -54,4 +54,9 @@ public class PluginConfiguration : BasePluginConfiguration
     /// Gets or sets a value indicating whether the login page signs in with one click to profiles without a password.
     /// </summary>
     public bool OneClickSignIn { get; set; }
+
+    /// <summary>
+    /// Gets or sets a value indicating whether the login page hides Forgot Password while it shows the profiles.
+    /// </summary>
+    public bool HideForgotPassword { get; set; }
 }

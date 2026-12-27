@@ -65,6 +65,29 @@ public class Plugin : BasePlugin<PluginConfiguration>, IHasWebPages
         }
     }
 
+    /// <summary>
+    /// Gets or sets a value indicating whether the login page hides Forgot Password while it shows the profiles. Setting it saves it.
+    /// </summary>
+    public bool HideForgotPassword
+    {
+        get
+        {
+            lock (_configLock)
+            {
+                return Configuration.HideForgotPassword;
+            }
+        }
+
+        set
+        {
+            lock (_configLock)
+            {
+                Configuration.HideForgotPassword = value;
+                SaveConfiguration();
+            }
+        }
+    }
+
     /// <inheritdoc />
     public IEnumerable<PluginPageInfo> GetPages()
         => [new PluginPageInfo { Name = Name, EmbeddedResourcePath = typeof(Plugin).Namespace + ".Web.devices.html" }];

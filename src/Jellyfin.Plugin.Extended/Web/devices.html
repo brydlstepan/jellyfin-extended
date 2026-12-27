@@ -49,10 +49,17 @@
                         <h3 id="extendedSettingsTitle">Settings</h3>
                         <div class="checkboxContainer checkboxContainer-withDescription extendedSetting">
                             <label>
-                                <input type="checkbox" is="emby-checkbox" class="extendedOneClick" aria-describedby="extendedOneClickHelp" disabled />
+                                <input type="checkbox" is="emby-checkbox" data-setting="OneClickSignIn" aria-describedby="extendedOneClickHelp" disabled />
                                 <span>Sign in with one click for profiles without a password</span>
                             </label>
                             <div id="extendedOneClickHelp" class="fieldDescription checkboxFieldDescription">Anyone who can open the login page can see which visible profiles have no password, and sign in to them.</div>
+                        </div>
+                        <div class="checkboxContainer checkboxContainer-withDescription extendedSetting">
+                            <label>
+                                <input type="checkbox" is="emby-checkbox" data-setting="HideForgotPassword" aria-describedby="extendedForgotHelp" disabled />
+                                <span>Hide Forgot Password when choosing a profile</span>
+                            </label>
+                            <div id="extendedForgotHelp" class="fieldDescription checkboxFieldDescription">The button still shows on the form with the name and password.</div>
                         </div>
                         <p class="extendedSettingsStatus" role="status"></p>
                     </section>
@@ -83,7 +90,7 @@
                 var page = document.querySelector('#extendedDevicesPage');
                 var rows = page.querySelector('.extendedDevicesRows');
                 var status = page.querySelector('.extendedDevicesStatus');
-                var oneClick = page.querySelector('.extendedOneClick');
+                var settingBoxes = Array.from(page.querySelectorAll('[data-setting]'));
                 var settingsStatus = page.querySelector('.extendedSettingsStatus');
 
                 function showStatus(element, text, isError) {
@@ -95,20 +102,28 @@
                     showStatus(status, text, isError);
                 }
 
-                oneClick.addEventListener('change', function () {
-                    var value = oneClick.checked;
-                    oneClick.disabled = true;
+                function saveSetting(box) {
+                    var value = box.checked;
+                    var query = {};
+                    query[box.getAttribute('data-setting')] = value;
+                    box.disabled = true;
                     showStatus(settingsStatus, '');
                     ApiClient.ajax({
                         type: 'POST',
-                        url: ApiClient.getUrl('Extended/Settings', { oneClickSignIn: value })
+                        url: ApiClient.getUrl('Extended/Settings', query)
                     }).then(function () {
                         showStatus(settingsStatus, 'Saved.');
                     }).catch(function () {
-                        oneClick.checked = !value;
+                        box.checked = !value;
                         showStatus(settingsStatus, 'Could not save the setting.', true);
                     }).then(function () {
-                        oneClick.disabled = false;
+                        box.disabled = false;
+                    });
+                }
+
+                settingBoxes.forEach(function (box) {
+                    box.addEventListener('change', function () {
+                        saveSetting(box);
                     });
                 });
 
@@ -178,12 +193,16 @@
                 }
 
                 page.addEventListener('pageshow', function () {
-                    // The tick box stays disabled until it shows what is saved.
-                    oneClick.disabled = true;
+                    // The tick boxes stay disabled until they show what is saved.
+                    settingBoxes.forEach(function (box) {
+                        box.disabled = true;
+                    });
                     showStatus(settingsStatus, '');
                     ApiClient.getJSON(ApiClient.getUrl('Extended/Settings')).then(function (settings) {
-                        oneClick.checked = settings.OneClickSignIn;
-                        oneClick.disabled = false;
+                        settingBoxes.forEach(function (box) {
+                            box.checked = settings[box.getAttribute('data-setting')];
+                            box.disabled = false;
+                        });
                     }).catch(function () {
                         showStatus(settingsStatus, 'Could not load the settings.', true);
                     });
