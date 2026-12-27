@@ -46,7 +46,7 @@ Write it for people; agents have `AGENTS.md`. Follow the template's section orde
 
 Images:
 
-1. Ask the user for a real logo and, if the project has a visible UI, a screenshot. Remove the screenshot line if it has no visible UI.
+1. Ask the user for a real logo and, if the project has a visible UI, a screenshot. A screenshot is 16:9 unless the user specifies another ratio. Remove the screenshot line if it has no visible UI.
 2. Put each image in `docs/assets/`. For any the user doesn't have yet, copy the matching placeholder from [templates/assets/](./templates/assets/).
 3. Tell the user which placeholders are still in place.
 
@@ -68,5 +68,5 @@ Done when every `<placeholder>` in the text is filled in and every image path ex
 
 - When a change makes a doc wrong, fix the doc in the same commit (`docs` changes ride along with the `feat`/`fix`).
 - Keep `PLAN.md` current while the first milestone is being built. Once it ships, write `README.md` (see "Writing the README"), move anything else still true into `docs/ARCHITECTURE.md`, delete `PLAN.md`, and remove its `plan:` line from `AGENTS.md`. If a README already exists, ask the user before replacing it.
-- Never edit an accepted ADR's decision. Write a new ADR that supersedes it and set the old one's status to `Superseded by NNNN`.
+- When the code moves on from an ADR, write a new ADR, list the dropped approach under Options considered, and delete the old ADR. Git keeps it.
 - A runbook gets a `Last verified: YYYY-MM-DD` line. Update it when someone actually ran the steps.

@@ -4,7 +4,7 @@ Some agent-kit skills are adapted from other projects under the MIT License. Kee
 
 ## mattpocock/skills
 
-Source: https://github.com/mattpocock/skills (commit 59db609). Modified for agent-kit.
+Source: https://github.com/mattpocock/skills (commit 4cf254e). Modified for agent-kit.
 
 Skills: `code-review`, `codebase-design`, `diagnosing-bugs`, `domain-modeling`, `grill-me`, `grilling`, `handoff`, `implement`, `pr`, `prototype`, `research`, `tdd`, `to-questionnaire`, `to-spec`, `to-tickets`, `tracker`, `wait-what`, `writing-for-agents`.
 
@@ -34,7 +34,7 @@ SOFTWARE.
 
 ## DietrichGebert/ponytail
 
-Source: https://github.com/DietrichGebert/ponytail (commit 09c434a). Modified for agent-kit.
+Source: https://github.com/DietrichGebert/ponytail (commit c018488). Modified for agent-kit.
 
 Skills: `ponytail`, `ponytail-audit`, `ponytail-review`.
 

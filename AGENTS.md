@@ -7,6 +7,7 @@ A Jellyfin 12 plugin that adds features Jellyfin doesn't have. Its first feature
 
 - profiles: software-dev
 - tracker: github
+- commit style: beauty
 - test: `dotnet test tests/Jellyfin.Plugin.Extended.Tests`
 - build: `dotnet build src/Jellyfin.Plugin.Extended -c Release -o artifacts/plugin`
 - real-server test, after building: `pwsh tests/real-server/run.ps1`
@@ -36,6 +37,7 @@ A Jellyfin 12 plugin that adds features Jellyfin doesn't have. Its first feature
 - Be brief. Lead with the answer, then the detail.
 - Bullet points for explanations, tables for comparisons.
 - When you finish, say what changed, what you verified, and what's left. No recap of every step.
+- Issues, PRs, and comments post under the user's name: write them in the user's voice, as statements from the project's owner. Put your questions to the user in the session, then write down the answer.
 
 ### Skills
 Skills live in `.agents/skills/<name>/SKILL.md`. When a task matches a skill in the index below, read that SKILL.md first and follow it. Specs and tickets go to the tracker named in the Project section; the details are in `docs/agents/issue-tracker.md`.
@@ -47,9 +49,12 @@ Skills live in `.agents/skills/<name>/SKILL.md`. When a task matches a skill in 
 - Big change: propose a plan and wait for approval before coding (use plan mode if your tool has one).
 - Session long or drifting: write a `handoff` and continue in a fresh session.
 - Flow for new work: `grilling` → `to-spec` → `to-tickets` → `implement` (uses `tdd`, then `code-review`) → `commit` → `pr`. If the user wants to plan a new feature, suggest they run `feature`: it grills them, creates the issue, then starts or delegates it.
+- An issue filed outside `feature`, `to-spec`, and `to-tickets` still uses `## Problem` and `## Acceptance criteria`, because `list-issues` and `delegate` look for them.
 - A new project with a `PLAN.md` skips `grilling` and `to-spec`: its first milestone goes straight to `to-tickets`.
 - A README gets a `## Development` section before Docs: how to run the tests and how to contribute.
 - For bugs: `diagnosing-bugs` first. Reproduce before you fix; add a test that fails before the fix.
+- When a test fails, first decide whether the code or the test is wrong, and change the test only when the test is wrong. Test data is invented; production data stays out of tests and fixtures.
+- A rule that must always hold, or a review comment made twice, becomes a check (lint rule, test, script) rather than more prose.
 - Write the least code that solves the problem (`ponytail`). A known shortcut gets a comment: `shortcut: <limit>, <when to upgrade>`.
 - Run the type checker and the single relevant test file often; run the full suite before saying done.
 - Don't add a dependency for what a few lines of code can do. Ask before adding any new dependency.
@@ -58,10 +63,10 @@ Skills live in `.agents/skills/<name>/SKILL.md`. When a task matches a skill in 
 
 | Skill | Use when |
 |---|---|
-| [`changelog`](.agents/skills/changelog/SKILL.md) | Generate a changelog entry or release notes from commit history with bracketed type prefixes (`[feat]:`, `[fix]:`). Use when the user asks for a changelog, release notes, "what changed since vX", or is preparing a release. |
+| [`changelog`](.agents/skills/changelog/SKILL.md) | Generate a changelog entry or release notes from commit history with type prefixes (`[feat]:` or `feat:`). Use when the user asks for a changelog, release notes, "what changed since vX", or is preparing a release. |
 | [`code-review`](.agents/skills/code-review/SKILL.md) | Review the changes since a fixed point (commit, branch, tag, or merge-base) along two axes: Standards (does the code follow this repo's documented coding standards?) and Spec (does the code match what the originating issue/spec asked for?). Runs both reviews in parallel sub-agents and reports them side by side. Use when the user wants to review a branch, a PR, work-in-progress changes, or asks to "review since X". |
 | [`codebase-design`](.agents/skills/codebase-design/SKILL.md) | Shared vocabulary for designing deep modules. Use when the user wants to design or improve a module's interface, find deepening opportunities, decide where a seam goes, make code more testable or AI-navigable, or when another skill needs the deep-module vocabulary. |
-| [`commit`](.agents/skills/commit/SKILL.md) | Stage changes and write commit messages with a bracketed type prefix (`[feat]:`, `[fix]:`). Use when the user asks to commit, stage, prepare a commit, or draft a commit message. |
+| [`commit`](.agents/skills/commit/SKILL.md) | Stage changes and write commit messages in the project's commit style (`[feat]:` or `feat:`). Use when the user asks to commit, stage, prepare a commit, or draft a commit message. |
 | [`delegate`](.agents/skills/delegate/SKILL.md) | Hand a well-defined issue to a subagent working in its own git worktree and branch, then check its report. Use when the user picks an issue to delegate, or `list-issues` sends one here. |
 | [`diagnosing-bugs`](.agents/skills/diagnosing-bugs/SKILL.md) | Diagnosis loop for hard bugs and performance regressions. Use when the user says "diagnose"/"debug this", or reports something broken/throwing/failing/slow. |
 | [`docs-standard`](.agents/skills/docs-standard/SKILL.md) | The one documentation layout and format for every project. Use when creating, editing, or reorganising any project docs (README, architecture, configuration, ADR, runbook, glossary), or when the user asks to "document" something. |

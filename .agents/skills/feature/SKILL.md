@@ -59,7 +59,7 @@ Use the settled decisions only. Paths are expected here, because `delegate` need
 - <what this deliberately leaves out>
 
 ## Open questions
-- <only if the user left some open; otherwise leave this section out>
+- <only if the user left some open, as a statement like "Retry limit not decided yet"; otherwise leave this section out>
 ```
 
 Done when the issue exists and you've given the user its number and link.

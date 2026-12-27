@@ -56,4 +56,4 @@ Done when every undecided file has an answer. "Later" leaves it undecided, and i
 
 Run `python <kit>/init.py --check .`. If it reports a problem, show it to the user.
 
-Report the version change, what was added, updated, and removed, what the user decided, and anything left undecided. Then offer to commit with the `commit` skill, staging only the update: `AGENTS.md`, `.agents`, `docs/agents`, and `.gitignore`. Subject: `[chore]: update agent-kit to <version>`.
+Report the version change, what was added, updated, and removed, what the user decided, and anything left undecided. Then offer to commit with the `commit` skill, staging only the update: `AGENTS.md`, `.agents`, `docs/agents`, and `.gitignore`. Type `chore`, subject `update agent-kit to <version>`.
