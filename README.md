@@ -15,7 +15,7 @@ A Jellyfin 12 plugin that adds new features.
 - Set any device from the admin page, under Dashboard > Plugins > Jellyfin Extended.
 - Set your own browser from its playback settings page, which also says what Auto currently detects (v1.2 and later).
 - Sign in with one click to profiles without a password, in clients that show the web login page (v1.3 and later). Off by default.
-- Hide Forgot Password on the web login page while it shows the profiles (v1.4 and later). It still shows on the form with the name and password. Off by default.
+- Hide Forgot Password on the web login page while it shows the profiles (v1.3.1 and later). It still shows on the form with the name and password. Off by default.
 
 ## Usage
 
