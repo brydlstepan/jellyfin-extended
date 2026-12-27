@@ -27,15 +27,12 @@ public class ServerSettings
 [Route("Extended/Settings")]
 public class SettingsController : ControllerBase
 {
-    // The admin-only policy Jellyfin.Api registers. Its constant isn't in a package a plugin can reference.
-    private const string AdminOnly = "RequiresElevation";
-
     /// <summary>
     /// Gets the settings.
     /// </summary>
     /// <returns>The settings.</returns>
     [HttpGet]
-    [Authorize(Policy = AdminOnly)]
+    [Authorize(Policy = AdminDevicesController.AdminOnly)]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     public ActionResult<ServerSettings> GetSettings()
@@ -48,8 +45,8 @@ public class SettingsController : ControllerBase
 
         return new ServerSettings
         {
-            OneClickSignIn = plugin.OneClickSignIn,
-            HideForgotPassword = plugin.HideForgotPassword
+            OneClickSignIn = plugin.Configuration.OneClickSignIn,
+            HideForgotPassword = plugin.Configuration.HideForgotPassword
         };
     }
 
@@ -60,7 +57,7 @@ public class SettingsController : ControllerBase
     /// <param name="hideForgotPassword">Whether the login page hides Forgot Password while it shows the profiles.</param>
     /// <returns>No content, or bad request if no setting is given.</returns>
     [HttpPost]
-    [Authorize(Policy = AdminOnly)]
+    [Authorize(Policy = AdminDevicesController.AdminOnly)]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     public ActionResult SetSettings([FromQuery] bool? oneClickSignIn = null, [FromQuery] bool? hideForgotPassword = null)
@@ -71,8 +68,7 @@ public class SettingsController : ControllerBase
             return BadRequest();
         }
 
-        plugin.OneClickSignIn = oneClickSignIn ?? plugin.OneClickSignIn;
-        plugin.HideForgotPassword = hideForgotPassword ?? plugin.HideForgotPassword;
+        plugin.SaveSettings(oneClickSignIn, hideForgotPassword);
         return NoContent();
     }
 }

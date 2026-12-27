@@ -2,8 +2,6 @@ using System;
 using System.IO;
 using System.Text;
 using System.Threading.Tasks;
-using MediaBrowser.Common.Configuration;
-using MediaBrowser.Model.Serialization;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.DependencyInjection;
@@ -16,11 +14,9 @@ namespace Jellyfin.Plugin.Extended.Tests;
 public class WebClientPageMiddlewareTests
 {
     private const string Page = "<!doctype html><html><head><title>Jellyfin</title></head><body></body></html>";
-    private const string Marker = "window.JellyfinExtended";
+    private const string Marker = "X-Extended-Screen";
 
-    private readonly Plugin _plugin = new(
-        Stub<IApplicationPaths>.Create((method, _) => method.ReturnType == typeof(string) ? Path.GetTempPath() : null),
-        Stub<IXmlSerializer>.Create((method, _) => method.Name == nameof(IXmlSerializer.DeserializeFromFile) ? new PluginConfiguration() : null));
+    private readonly Plugin _plugin = TestPlugin.Create();
 
     [Theory]
     [InlineData("/web/")]
@@ -51,7 +47,7 @@ public class WebClientPageMiddlewareTests
     {
         Assert.DoesNotContain("btnForgotPassword", Body(await Run("/web/", Respond(Page))), StringComparison.Ordinal);
 
-        _plugin.HideForgotPassword = true;
+        _plugin.SaveSettings(hideForgotPassword: true);
 
         var context = await Run("/web/", Respond(Page));
         Assert.Contains("btnForgotPassword", Body(context), StringComparison.Ordinal);

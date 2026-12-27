@@ -42,52 +42,6 @@ public class Plugin : BasePlugin<PluginConfiguration>, IHasWebPages
     /// <inheritdoc />
     public override Guid Id => PluginId;
 
-    /// <summary>
-    /// Gets or sets a value indicating whether the login page signs in with one click to profiles without a password. Setting it saves it.
-    /// </summary>
-    public bool OneClickSignIn
-    {
-        get
-        {
-            lock (_configLock)
-            {
-                return Configuration.OneClickSignIn;
-            }
-        }
-
-        set
-        {
-            lock (_configLock)
-            {
-                Configuration.OneClickSignIn = value;
-                SaveConfiguration();
-            }
-        }
-    }
-
-    /// <summary>
-    /// Gets or sets a value indicating whether the login page hides Forgot Password while it shows the profiles. Setting it saves it.
-    /// </summary>
-    public bool HideForgotPassword
-    {
-        get
-        {
-            lock (_configLock)
-            {
-                return Configuration.HideForgotPassword;
-            }
-        }
-
-        set
-        {
-            lock (_configLock)
-            {
-                Configuration.HideForgotPassword = value;
-                SaveConfiguration();
-            }
-        }
-    }
-
     /// <inheritdoc />
     public IEnumerable<PluginPageInfo> GetPages()
         => [new PluginPageInfo { Name = Name, EmbeddedResourcePath = typeof(Plugin).Namespace + ".Web.devices.html" }];
@@ -125,6 +79,21 @@ public class Plugin : BasePlugin<PluginConfiguration>, IHasWebPages
                 Configuration.Devices.Add(new DeviceOverride { DeviceId = deviceId, Mode = mode });
             }
 
+            SaveConfiguration();
+        }
+    }
+
+    /// <summary>
+    /// Saves the given server settings and keeps the others.
+    /// </summary>
+    /// <param name="oneClickSignIn">Whether the login page signs in with one click to profiles without a password.</param>
+    /// <param name="hideForgotPassword">Whether the login page hides Forgot Password while it shows the profiles.</param>
+    public void SaveSettings(bool? oneClickSignIn = null, bool? hideForgotPassword = null)
+    {
+        lock (_configLock)
+        {
+            Configuration.OneClickSignIn = oneClickSignIn ?? Configuration.OneClickSignIn;
+            Configuration.HideForgotPassword = hideForgotPassword ?? Configuration.HideForgotPassword;
             SaveConfiguration();
         }
     }

@@ -1,12 +1,9 @@
 using System;
-using System.IO;
 using System.Linq;
 using System.Reflection;
-using MediaBrowser.Common.Configuration;
 using MediaBrowser.Controller.Devices;
 using MediaBrowser.Model.Dto;
 using MediaBrowser.Model.Querying;
-using MediaBrowser.Model.Serialization;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Xunit;
@@ -17,9 +14,7 @@ namespace Jellyfin.Plugin.Extended.Tests;
 [Collection(nameof(Plugin))]
 public class AdminDevicesTests
 {
-    private readonly Plugin _plugin = new(
-        Stub<IApplicationPaths>.Create((method, _) => method.ReturnType == typeof(string) ? Path.GetTempPath() : null),
-        Stub<IXmlSerializer>.Create((method, _) => method.Name == nameof(IXmlSerializer.DeserializeFromFile) ? new PluginConfiguration() : null));
+    private readonly Plugin _plugin = TestPlugin.Create();
 
     private static AdminDevicesController Controller(params DeviceInfoDto[] devices)
         => new(Stub<IDeviceManager>.Create((method, args) => method.Name switch

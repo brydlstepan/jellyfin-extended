@@ -302,7 +302,7 @@ try {
     Expect-ScreenPlayback 'HDR off, HDR screen, HDR10' 'off' $hdr10 'hdr' $true
 
     '--- Web client page'
-    $marker = 'window.JellyfinExtended'
+    $marker = 'X-Extended-Screen'
     $control = Get-Raw '/web/main.jellyfin.bundle.js' @{ 'Accept-Encoding' = 'gzip' }
     Pass-Fail 'The server does compress when asked' ($control.Encoding -eq 'gzip') "encoding=$($control.Encoding)"
     foreach ($path in '/web/', '/web/index.html') {

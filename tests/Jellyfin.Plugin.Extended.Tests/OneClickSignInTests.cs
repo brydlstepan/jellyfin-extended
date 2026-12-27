@@ -7,9 +7,7 @@ using System.Threading.Tasks;
 using Jellyfin.Data;
 using Jellyfin.Database.Implementations.Entities;
 using Jellyfin.Database.Implementations.Enums;
-using MediaBrowser.Common.Configuration;
 using MediaBrowser.Controller.Library;
-using MediaBrowser.Model.Serialization;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
@@ -27,9 +25,7 @@ public class OneClickSignInTests
     private const string DefaultProvider = "Jellyfin.Server.Implementations.Users.DefaultAuthenticationProvider";
     private const string PublicUsers = "/Users/Public";
 
-    private readonly Plugin _plugin = new(
-        Stub<IApplicationPaths>.Create((method, _) => method.ReturnType == typeof(string) ? Path.GetTempPath() : null),
-        Stub<IXmlSerializer>.Create((method, _) => method.Name == nameof(IXmlSerializer.DeserializeFromFile) ? new PluginConfiguration() : null));
+    private readonly Plugin _plugin = TestPlugin.Create();
 
     [Fact]
     public void Setting_IsOffByDefault()
@@ -64,6 +60,22 @@ public class OneClickSignInTests
 
         Assert.False(controller.GetSettings().Value!.OneClickSignIn);
         Assert.True(controller.GetSettings().Value!.HideForgotPassword);
+    }
+
+    [Fact]
+    public void Setting_KeepsBothOfTwoChangesMadeAtTheSameMoment()
+    {
+        var controller = new SettingsController();
+        for (var i = 0; i < 500; i++)
+        {
+            controller.SetSettings(false, false);
+
+            Parallel.Invoke(
+                () => controller.SetSettings(oneClickSignIn: true),
+                () => controller.SetSettings(hideForgotPassword: true));
+
+            Assert.True(_plugin.Configuration.OneClickSignIn && _plugin.Configuration.HideForgotPassword, $"Lost one in round {i}");
+        }
     }
 
     [Fact]
@@ -103,7 +115,7 @@ public class OneClickSignInTests
     [InlineData("")]
     public async Task On_MarksAUserWithNoPassword(string? stored)
     {
-        _plugin.OneClickSignIn = true;
+        _plugin.SaveSettings(oneClickSignIn: true);
         var open = NewUser("open", password: stored);
         var locked = NewUser("locked", password: "$PBKDF2$hash");
 
@@ -118,7 +130,7 @@ public class OneClickSignInTests
     [Fact]
     public async Task On_MarksCamelCaseResponses()
     {
-        _plugin.OneClickSignIn = true;
+        _plugin.SaveSettings(oneClickSignIn: true);
         var user = NewUser();
 
         var context = await Run($$"""[{"hasPassword":true,"id":"{{user.Id:N}}"}]""", [user]);
@@ -151,7 +163,7 @@ public class OneClickSignInTests
     [Fact]
     public async Task On_NeverAddsAUserTheServerLeftOut()
     {
-        _plugin.OneClickSignIn = true;
+        _plugin.SaveSettings(oneClickSignIn: true);
         var hidden = NewUser("hidden");
         hidden.SetPermission(PermissionKind.IsHidden, true);
 
@@ -161,7 +173,7 @@ public class OneClickSignInTests
     [Fact]
     public async Task On_AsksForAPlainFullResponse()
     {
-        _plugin.OneClickSignIn = true;
+        _plugin.SaveSettings(oneClickSignIn: true);
 
         var context = await Run("[]", [], request =>
         {
@@ -177,7 +189,7 @@ public class OneClickSignInTests
     [InlineData("/users/public/")]
     public async Task On_WorksWithABaseUrlAndAnyCase(string path)
     {
-        _plugin.OneClickSignIn = true;
+        _plugin.SaveSettings(oneClickSignIn: true);
         var user = NewUser();
 
         Assert.Equal(Json(user).Replace(Entry(user), Entry(user, "false"), StringComparison.Ordinal), Body(await Run(Json(user), [user], request => request.Path = path)));
@@ -213,7 +225,7 @@ public class OneClickSignInTests
     [InlineData("[{\"HasPassword\":true}]")]
     public async Task On_LeavesUnexpectedBodiesUntouched(string body)
     {
-        _plugin.OneClickSignIn = true;
+        _plugin.SaveSettings(oneClickSignIn: true);
 
         Assert.Equal(body, Body(await Run(body, [NewUser()])));
     }
@@ -221,7 +233,7 @@ public class OneClickSignInTests
     [Fact]
     public async Task On_AFailedUserLookupLeavesTheResponseUntouched()
     {
-        _plugin.OneClickSignIn = true;
+        _plugin.SaveSettings(oneClickSignIn: true);
         var json = Json(NewUser());
 
         Assert.Equal(json, Body(await Run(json, null)));
@@ -230,7 +242,7 @@ public class OneClickSignInTests
     [Fact]
     public async Task On_AnInnerFailureStillRestoresTheResponseStream()
     {
-        _plugin.OneClickSignIn = true;
+        _plugin.SaveSettings(oneClickSignIn: true);
         var original = new MemoryStream();
         var context = NewContext([]);
         context.Response.Body = original;
@@ -242,7 +254,7 @@ public class OneClickSignInTests
 
     private async Task AssertUntouched(User user, Action<HttpRequest>? setUp = null, Action<HttpResponse>? respond = null)
     {
-        _plugin.OneClickSignIn = true;
+        _plugin.SaveSettings(oneClickSignIn: true);
 
         var context = await Run(Json(user), [user], setUp, respond);
 

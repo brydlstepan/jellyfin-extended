@@ -7,8 +7,6 @@ using System.Threading.Tasks;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Http;
-using Microsoft.Extensions.Primitives;
-using Microsoft.Net.Http.Headers;
 
 namespace Jellyfin.Plugin.Extended;
 
@@ -46,57 +44,22 @@ public sealed class WebClientPageMiddleware : IStartupFilter
             return;
         }
 
-        // Compressed bytes can't be edited, and a 304 or a partial response has no page to edit.
         // shortcut: the page goes out uncompressed, fine while it is this small.
-        var requestHeaders = context.Request.Headers;
-        requestHeaders.Remove(HeaderNames.AcceptEncoding);
-        requestHeaders.Remove(HeaderNames.IfNoneMatch);
-        requestHeaders.Remove(HeaderNames.IfModifiedSince);
-        requestHeaders.Remove(HeaderNames.Range);
-        requestHeaders.Remove(HeaderNames.IfRange);
-
-        var response = context.Response;
-        var original = response.Body;
-        using var buffer = new MemoryStream();
-        response.Body = buffer;
-        try
-        {
-            await next().ConfigureAwait(false);
-        }
-        finally
-        {
-            response.Body = original;
-        }
-
-        var page = IsPlainPage(response) ? WithScript(buffer) : null;
-        if (page is null)
-        {
-            buffer.Position = 0;
-            await buffer.CopyToAsync(original, context.RequestAborted).ConfigureAwait(false);
-            return;
-        }
-
-        // The file's validators describe the page without the script.
-        response.Headers.Remove(HeaderNames.ETag);
-        response.Headers.Remove(HeaderNames.LastModified);
-        response.Headers.Remove(HeaderNames.AcceptRanges);
-        response.Headers.CacheControl = "no-cache";
-        response.ContentLength = page.Length;
-        await original.WriteAsync(page, context.RequestAborted).ConfigureAwait(false);
+        await ResponseEditor.RunAsync(context, next, "text/html", page => WithScript(page, context.Response)).ConfigureAwait(false);
     }
 
-    private static bool IsPlainPage(HttpResponse response)
-        => response.StatusCode == StatusCodes.Status200OK
-            && StringValues.IsNullOrEmpty(response.Headers.ContentEncoding)
-            && MediaTypeHeaderValue.TryParse(response.ContentType, out var type)
-            && type.MediaType.Equals("text/html", StringComparison.OrdinalIgnoreCase);
-
-    private static byte[]? WithScript(MemoryStream buffer)
+    private static byte[]? WithScript(byte[] page, HttpResponse response)
     {
-        var html = Encoding.UTF8.GetString(buffer.GetBuffer(), 0, (int)buffer.Length);
+        var html = Encoding.UTF8.GetString(page);
         var at = html.IndexOf(HeadEnd, StringComparison.OrdinalIgnoreCase);
-        var style = Plugin.Instance?.HideForgotPassword == true ? HideForgotPasswordStyle : string.Empty;
-        return at < 0 ? null : Encoding.UTF8.GetBytes(html.Insert(at, $"{style}<script>{Script.Value}</script>"));
+        if (at < 0)
+        {
+            return null;
+        }
+
+        response.Headers.CacheControl = "no-cache";
+        var style = Plugin.Instance?.Configuration.HideForgotPassword == true ? HideForgotPasswordStyle : string.Empty;
+        return Encoding.UTF8.GetBytes(html.Insert(at, $"{style}<script>{Script.Value}</script>"));
     }
 
     private static string ReadScript()

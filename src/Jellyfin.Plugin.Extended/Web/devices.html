@@ -251,6 +251,8 @@
                     rows.textContent = '';
                     setStatus('');
                     ApiClient.getJSON(ApiClient.getUrl('Extended/Hdr/Devices')).then(function (devices) {
+                        // An earlier visit's slow answer may have filled the list already.
+                        rows.textContent = '';
                         devices.forEach(addRow);
                         if (!devices.length) {
                             setStatus('The server knows no devices yet.');

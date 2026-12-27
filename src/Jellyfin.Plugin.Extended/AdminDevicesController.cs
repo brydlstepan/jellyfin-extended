@@ -53,7 +53,7 @@ public class AdminDevice
 public class AdminDevicesController : ControllerBase
 {
     // The admin-only policy Jellyfin.Api registers. Its constant isn't in a package a plugin can reference.
-    private const string AdminOnly = "RequiresElevation";
+    internal const string AdminOnly = "RequiresElevation";
 
     private readonly IDeviceManager _deviceManager;
 

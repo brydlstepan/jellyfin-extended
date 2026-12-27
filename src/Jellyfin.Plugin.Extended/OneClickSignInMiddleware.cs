@@ -14,8 +14,6 @@ using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
-using Microsoft.Extensions.Primitives;
-using Microsoft.Net.Http.Headers;
 
 namespace Jellyfin.Plugin.Extended;
 
@@ -55,59 +53,25 @@ public sealed class OneClickSignInMiddleware : IStartupFilter
     {
         if (!HttpMethods.IsGet(context.Request.Method)
             || !PublicUsersPath.IsMatch(context.Request.Path.Value ?? string.Empty)
-            || Plugin.Instance?.OneClickSignIn != true)
+            || Plugin.Instance?.Configuration.OneClickSignIn != true)
         {
             await next().ConfigureAwait(false);
             return;
         }
 
-        // Compressed bytes can't be edited, and a 304 has no users to edit.
-        context.Request.Headers.Remove(HeaderNames.AcceptEncoding);
-        context.Request.Headers.Remove(HeaderNames.IfNoneMatch);
-        context.Request.Headers.Remove(HeaderNames.IfModifiedSince);
-
-        var response = context.Response;
-        var original = response.Body;
-        using var buffer = new MemoryStream();
-        response.Body = buffer;
-        try
+        await ResponseEditor.RunAsync(context, next, "application/json", json =>
         {
-            await next().ConfigureAwait(false);
-        }
-        finally
-        {
-            response.Body = original;
-        }
-
-        byte[]? marked = null;
-        try
-        {
-            marked = IsPlainJson(response) ? Mark(buffer.ToArray(), context) : null;
-        }
-        catch (Exception ex)
-        {
-            _logger.LogWarning(ex, "One-click sign-in skipped for {Path}", context.Request.Path);
-        }
-
-        if (marked is null)
-        {
-            buffer.Position = 0;
-            await buffer.CopyToAsync(original, context.RequestAborted).ConfigureAwait(false);
-            return;
-        }
-
-        // Any validators describe the response without the marks.
-        response.Headers.Remove(HeaderNames.ETag);
-        response.Headers.Remove(HeaderNames.LastModified);
-        response.ContentLength = marked.Length;
-        await original.WriteAsync(marked, context.RequestAborted).ConfigureAwait(false);
+            try
+            {
+                return Mark(json, context);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogWarning(ex, "One-click sign-in skipped for {Path}", context.Request.Path);
+                return null;
+            }
+        }).ConfigureAwait(false);
     }
-
-    private static bool IsPlainJson(HttpResponse response)
-        => response.StatusCode == StatusCodes.Status200OK
-            && StringValues.IsNullOrEmpty(response.Headers.ContentEncoding)
-            && MediaTypeHeaderValue.TryParse(response.ContentType, out var type)
-            && type.MediaType.Equals("application/json", StringComparison.OrdinalIgnoreCase);
 
     private static byte[]? Mark(byte[] json, HttpContext context)
     {

@@ -36,6 +36,7 @@ flowchart LR
 | Device API | Reads and sets the calling device's mode, using the device its token was issued to | `src/Jellyfin.Plugin.Extended/HdrOverrideController.cs` |
 | Admin API and page | Lists every device and sets any device's mode, for admins only | `src/Jellyfin.Plugin.Extended/AdminDevicesController.cs`, `Web/devices.html` |
 | One-click sign-in middleware | When the setting is on, sets `HasPassword` to `false` in `GET /Users/Public` for enabled non-administrators with no password and Jellyfin's default sign-in provider | `src/Jellyfin.Plugin.Extended/OneClickSignInMiddleware.cs` |
+| Response editor | Holds back one of the server's responses so a middleware can change its body. Both login page features use it | `src/Jellyfin.Plugin.Extended/ResponseEditor.cs` |
 | Settings API | Reads and sets the server settings, for admins only | `src/Jellyfin.Plugin.Extended/SettingsController.cs` |
 | Release | Tests, packages and publishes a version when a `v*` tag is pushed | `.github/workflows/release.yml`, `.github/scripts/release.ps1` |
 

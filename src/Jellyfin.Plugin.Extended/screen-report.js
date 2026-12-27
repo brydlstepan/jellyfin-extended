@@ -66,9 +66,6 @@
         return realFetch.call(window, input, Object.assign({}, options, { headers: headers }));
     };
 
-    window.JellyfinExtended = window.JellyfinExtended || {};
-    window.JellyfinExtended.detectScreen = detectScreen;
-
     // The toggle on the playback settings page. This page is the plugin's only way into the web client's pages.
     var PLAYBACK_SETTINGS = /^#!?\/mypreferencesplayback(\?|$)/i;
     var DEVICE_URL = 'Extended/Hdr/Device';
