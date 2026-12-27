@@ -16,8 +16,11 @@
             #extendedDevicesPage .extendedModeHelp { display: grid; grid-template-columns: max-content 1fr; gap: .35em 1em; margin: 1em 0 0; }
             #extendedDevicesPage .extendedModeHelp dt { font-weight: 500; }
             #extendedDevicesPage .extendedModeHelp dd { margin: 0; opacity: .7; }
+            #extendedDevicesPage .extendedSetting { margin: 1em 0 0; }
+            #extendedDevicesPage .extendedSettingsStatus { margin: 1em 0 0; font-size: .9em; }
+            #extendedDevicesPage .extendedSettingsStatus:empty { display: none; }
             #extendedDevicesPage .extendedDevicesStatus { min-height: 1.5em; margin: 1em 0 .5em; font-size: .9em; }
-            #extendedDevicesPage .extendedDevicesStatus.isError { color: #e5534b; }
+            #extendedDevicesPage .extendedCard .isError { color: #e5534b; }
             #extendedDevicesPage .extendedDevicesRows { margin: 0; padding: 0; list-style: none; }
             #extendedDevicesPage .extendedDevice { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75em 1.5em; padding: .9em 0; border-top: 1px solid rgba(127, 127, 127, .25); }
             #extendedDevicesPage .extendedDeviceInfo { flex: 1 1 16em; min-width: 0; overflow-wrap: anywhere; }
@@ -42,6 +45,17 @@
 
                 <!-- Each feature is one section.extendedCard. -->
                 <div class="extendedCards">
+                    <section class="extendedCard" aria-labelledby="extendedSettingsTitle">
+                        <h3 id="extendedSettingsTitle">Settings</h3>
+                        <div class="checkboxContainer checkboxContainer-withDescription extendedSetting">
+                            <label>
+                                <input type="checkbox" is="emby-checkbox" class="extendedOneClick" aria-describedby="extendedOneClickHelp" disabled />
+                                <span>Sign in with one click for profiles without a password</span>
+                            </label>
+                            <div id="extendedOneClickHelp" class="fieldDescription checkboxFieldDescription">Anyone who can open the login page can see which visible profiles have no password, and sign in to them.</div>
+                        </div>
+                        <p class="extendedSettingsStatus" role="status"></p>
+                    </section>
                     <section class="extendedCard" aria-labelledby="extendedHdrTitle">
                         <h3 id="extendedHdrTitle">HDR by device</h3>
                         <dl class="extendedModeHelp">
@@ -69,11 +83,34 @@
                 var page = document.querySelector('#extendedDevicesPage');
                 var rows = page.querySelector('.extendedDevicesRows');
                 var status = page.querySelector('.extendedDevicesStatus');
+                var oneClick = page.querySelector('.extendedOneClick');
+                var settingsStatus = page.querySelector('.extendedSettingsStatus');
+
+                function showStatus(element, text, isError) {
+                    element.textContent = text;
+                    element.classList.toggle('isError', !!isError);
+                }
 
                 function setStatus(text, isError) {
-                    status.textContent = text;
-                    status.classList.toggle('isError', !!isError);
+                    showStatus(status, text, isError);
                 }
+
+                oneClick.addEventListener('change', function () {
+                    var value = oneClick.checked;
+                    oneClick.disabled = true;
+                    showStatus(settingsStatus, '');
+                    ApiClient.ajax({
+                        type: 'POST',
+                        url: ApiClient.getUrl('Extended/Settings', { oneClickSignIn: value })
+                    }).then(function () {
+                        showStatus(settingsStatus, 'Saved.');
+                    }).catch(function () {
+                        oneClick.checked = !value;
+                        showStatus(settingsStatus, 'Could not save the setting.', true);
+                    }).then(function () {
+                        oneClick.disabled = false;
+                    });
+                });
 
                 // Device, app and user names come from clients, so they only ever go in as text.
                 function textDiv(className, text) {
@@ -141,6 +178,16 @@
                 }
 
                 page.addEventListener('pageshow', function () {
+                    // The tick box stays disabled until it shows what is saved.
+                    oneClick.disabled = true;
+                    showStatus(settingsStatus, '');
+                    ApiClient.getJSON(ApiClient.getUrl('Extended/Settings')).then(function (settings) {
+                        oneClick.checked = settings.OneClickSignIn;
+                        oneClick.disabled = false;
+                    }).catch(function () {
+                        showStatus(settingsStatus, 'Could not load the settings.', true);
+                    });
+
                     rows.textContent = '';
                     setStatus('');
                     ApiClient.getJSON(ApiClient.getUrl('Extended/Hdr/Devices')).then(function (devices) {

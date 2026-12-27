@@ -1,6 +1,6 @@
 # Architecture
 
-The plugin changes what a device tells Jellyfin it can play. When a device should get SDR, the plugin limits the video range in its playback request, and Jellyfin's own transcoding and tone mapping do the rest.
+The plugin changes what a device tells Jellyfin it can play. When a device should get SDR, the plugin limits the video range in its playback request, and Jellyfin's own transcoding and tone mapping do the rest. It can also tell the login page which profiles have no password, so one click signs in to them.
 
 ## Overview
 
@@ -14,13 +14,18 @@ flowchart LR
   admin[Admin page] -->|any device| adminApi[Admin API]
   own --> config
   adminApi --> config
+  admin -->|server settings| settingsApi[Settings API]
+  settingsApi --> config
+  login[Login page] --> publicUsers[One-click sign-in middleware]
+  publicUsers --> config
+  publicUsers -->|marks profiles without a password| users[Jellyfin's public user list]
 ```
 
 ## Components
 
 | Component | Responsibility | Lives in |
 |---|---|---|
-| Plugin and configuration | Stores each device's mode, by device ID. Auto is the default and isn't stored | `src/Jellyfin.Plugin.Extended/Plugin.cs`, `PluginConfiguration.cs` |
+| Plugin and configuration | Stores each device's mode, by device ID. Auto is the default and isn't stored. Also stores the server settings | `src/Jellyfin.Plugin.Extended/Plugin.cs`, `PluginConfiguration.cs` |
 | PlaybackInfo middleware | Rewrites the playback request of a device that should get SDR | `src/Jellyfin.Plugin.Extended/PlaybackInfoMiddleware.cs` |
 | SDR profile | Limits the device profile's video range to SDR. It doesn't touch audio | `src/Jellyfin.Plugin.Extended/SdrProfile.cs` |
 | Screen report | Decides whether a mode and a screen report mean SDR. Off always does, and Auto does only for an `sdr` report | `src/Jellyfin.Plugin.Extended/ScreenReport.cs` |
@@ -28,6 +33,8 @@ flowchart LR
 | Web client script | Sends the `X-Extended-Screen` header and adds the toggle to the playback settings page | `src/Jellyfin.Plugin.Extended/screen-report.js` |
 | Device API | Reads and sets the calling device's mode, using the device its token was issued to | `src/Jellyfin.Plugin.Extended/HdrOverrideController.cs` |
 | Admin API and page | Lists every device and sets any device's mode, for admins only | `src/Jellyfin.Plugin.Extended/AdminDevicesController.cs`, `Web/devices.html` |
+| One-click sign-in middleware | When the setting is on, sets `HasPassword` to `false` in `GET /Users/Public` for enabled non-administrators with no password and Jellyfin's default sign-in provider | `src/Jellyfin.Plugin.Extended/OneClickSignInMiddleware.cs` |
+| Settings API | Reads and sets the server settings, for admins only | `src/Jellyfin.Plugin.Extended/SettingsController.cs` |
 | Release | Tests, packages and publishes a version when a `v*` tag is pushed | `.github/workflows/release.yml`, `.github/scripts/release.ps1` |
 
 ## Data flow
@@ -37,11 +44,14 @@ flowchart LR
 3. The middleware looks up the device's mode. If the mode and report mean SDR, it limits the request's video range to SDR.
 4. Jellyfin sees that the HDR video isn't supported, so it transcodes and tone maps it. Anything unexpected in a request passes through unchanged.
 
+For one-click sign-in, the login page asks for the public users before anyone signs in. The middleware changes only the `HasPassword` value of matching profiles, and only in the response. The web client then signs in to a marked profile with an empty password, which Jellyfin checks as usual.
+
 ## Key decisions
 
 - **One plugin:** later features join this plugin, each as its own card on the admin page.
 - **Auto in native apps:** it leaves them unchanged, because they don't report their screen. Set those devices by hand.
 - **Settings follow the device:** they're saved on the server by device ID, so they survive a logout. New browser data means a new device ID, which starts on Auto.
+- **One-click sign-in is off by default:** it tells anyone who can open the login page which visible profiles have no password. Jellyfin 12 stopped saying so. Administrators are never marked.
 - **Releases:** a version tag runs GitHub Actions. The `manifest` branch holds the plugin repository's manifest, which GitHub Pages serves.
 - **Tests:** unit tests run in CI, and the real-server test is a local script because it needs Docker and a Jellyfin server.
 

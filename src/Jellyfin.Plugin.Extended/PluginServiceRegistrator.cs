@@ -15,5 +15,6 @@ public sealed class PluginServiceRegistrator : IPluginServiceRegistrator
     {
         serviceCollection.AddSingleton<IStartupFilter, PlaybackInfoMiddleware>();
         serviceCollection.AddSingleton<IStartupFilter, WebClientPageMiddleware>();
+        serviceCollection.AddSingleton<IStartupFilter, OneClickSignInMiddleware>();
     }
 }

@@ -14,6 +14,7 @@ A Jellyfin 12 plugin that adds new features.
 - On Auto, the default, get HDR films transcoded in a browser on an SDR screen. Native apps stay unchanged on Auto, so set those by hand.
 - Set any device from the admin page, under Dashboard > Plugins > Jellyfin Extended.
 - Set your own browser from its playback settings page, which also says what Auto currently detects (v1.2 and later).
+- Sign in with one click to profiles without a password, in clients that show the web login page (v1.3 and later). Off by default.
 
 ## Usage
 
@@ -25,6 +26,8 @@ Requires Jellyfin 12.x, with tone mapping turned on under Dashboard > Playback >
 3. Restart Jellyfin. The plugin shows as Active under Dashboard > Plugins.
 
 For example, if a phone shows HDR films with too much contrast, find it on the admin page and set it to HDR off. Its next playback of an HDR film is transcoded to SDR.
+
+To turn on one-click sign-in, tick **Sign in with one click for profiles without a password** on the admin page. Anyone who can open the login page can then see which visible profiles have no password, and sign in to them. Administrators without a password still get the password form, and so do users of another sign-in provider, such as LDAP.
 
 ## Development
 

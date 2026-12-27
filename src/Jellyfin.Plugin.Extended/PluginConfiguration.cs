@@ -49,4 +49,9 @@ public class PluginConfiguration : BasePluginConfiguration
     /// Gets or sets the devices that don't use Auto.
     /// </summary>
     public List<DeviceOverride> Devices { get; set; } = [];
+
+    /// <summary>
+    /// Gets or sets a value indicating whether the login page signs in with one click to profiles without a password.
+    /// </summary>
+    public bool OneClickSignIn { get; set; }
 }

@@ -9,7 +9,7 @@ using MediaBrowser.Model.Serialization;
 namespace Jellyfin.Plugin.Extended;
 
 /// <summary>
-/// The plugin's entry point, which also stores each device's HDR setting.
+/// The plugin's entry point, which also stores the settings.
 /// </summary>
 public class Plugin : BasePlugin<PluginConfiguration>, IHasWebPages
 {
@@ -41,6 +41,29 @@ public class Plugin : BasePlugin<PluginConfiguration>, IHasWebPages
 
     /// <inheritdoc />
     public override Guid Id => PluginId;
+
+    /// <summary>
+    /// Gets or sets a value indicating whether the login page signs in with one click to profiles without a password. Setting it saves it.
+    /// </summary>
+    public bool OneClickSignIn
+    {
+        get
+        {
+            lock (_configLock)
+            {
+                return Configuration.OneClickSignIn;
+            }
+        }
+
+        set
+        {
+            lock (_configLock)
+            {
+                Configuration.OneClickSignIn = value;
+                SaveConfiguration();
+            }
+        }
+    }
 
     /// <inheritdoc />
     public IEnumerable<PluginPageInfo> GetPages()
