@@ -29,6 +29,13 @@ public class ManifestTests
     }
 
     [Fact]
+    public void Manifest_LetsTheServerUpdateThePlugin()
+    {
+        // The server skips a plugin whose installed manifest says false.
+        Assert.True((bool)Manifest()["autoUpdate"]!);
+    }
+
+    [Fact]
     public void Plugin_NeedsNoNewerJellyfinThanTheManifestClaims()
     {
         // A server refuses to load a plugin that references newer Jellyfin assemblies than its own.

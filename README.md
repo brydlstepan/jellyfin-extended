@@ -26,6 +26,8 @@ Requires Jellyfin 12.x, with tone mapping turned on under Dashboard > Playback >
 2. Under Dashboard > Plugins > Catalog, install Jellyfin Extended.
 3. Restart Jellyfin. The plugin shows as Active under Dashboard > Plugins.
 
+Jellyfin then downloads new versions by itself, at startup and once a day, and uses them after its next restart. Versions 1.3 and older need one last update by hand, from the catalog.
+
 For example, if a phone shows HDR films with too much contrast, find it on the admin page and set it to HDR off. Its next playback of an HDR film is transcoded to SDR.
 
 To turn on one-click sign-in, tick **Sign in with one click for profiles without a password** on the admin page. Anyone who can open the login page can then see which visible profiles have no password, and sign in to them. Administrators without a password still get the password form, and so do users of another sign-in provider, such as LDAP.
