@@ -13,12 +13,15 @@ using Microsoft.Net.Http.Headers;
 namespace Jellyfin.Plugin.Extended;
 
 /// <summary>
-/// Adds the screen reporting and toggle script to the web client's page.
+/// Adds the screen reporting and toggle script to the web client's page, and the style that hides Forgot Password when that setting is on.
 /// Anything unexpected passes through untouched: an unreported screen is better than a broken page.
 /// </summary>
 public sealed class WebClientPageMiddleware : IStartupFilter
 {
     private const string HeadEnd = "</head>";
+
+    // The login page marks whichever of its two forms isn't showing with .hide, and the button sits below both.
+    private const string HideForgotPasswordStyle = "<style>#loginPage .visualLoginForm:not(.hide) ~ .readOnlyContent .btnForgotPassword { display: none; }</style>";
 
     private static readonly Regex PagePath = new(
         @"/web/(index\.html)?$",
@@ -92,7 +95,8 @@ public sealed class WebClientPageMiddleware : IStartupFilter
     {
         var html = Encoding.UTF8.GetString(buffer.GetBuffer(), 0, (int)buffer.Length);
         var at = html.IndexOf(HeadEnd, StringComparison.OrdinalIgnoreCase);
-        return at < 0 ? null : Encoding.UTF8.GetBytes(html.Insert(at, $"<script>{Script.Value}</script>"));
+        var style = Plugin.Instance?.HideForgotPassword == true ? HideForgotPasswordStyle : string.Empty;
+        return at < 0 ? null : Encoding.UTF8.GetBytes(html.Insert(at, $"{style}<script>{Script.Value}</script>"));
     }
 
     private static string ReadScript()

@@ -50,6 +50,26 @@ public class OneClickSignInTests
         Assert.Equal(HdrMode.Off, _plugin.GetMode("phone"));
     }
 
+    [Fact]
+    public void Setting_ChangesOnlyWhatIsGiven()
+    {
+        var controller = new SettingsController();
+        controller.SetSettings(oneClickSignIn: true);
+        controller.SetSettings(hideForgotPassword: true);
+
+        Assert.True(controller.GetSettings().Value!.OneClickSignIn);
+        Assert.True(controller.GetSettings().Value!.HideForgotPassword);
+
+        controller.SetSettings(oneClickSignIn: false);
+
+        Assert.False(controller.GetSettings().Value!.OneClickSignIn);
+        Assert.True(controller.GetSettings().Value!.HideForgotPassword);
+    }
+
+    [Fact]
+    public void Setting_RefusesARequestThatChangesNothing()
+        => Assert.IsType<BadRequestResult>(new SettingsController().SetSettings());
+
     [Theory]
     [InlineData(nameof(SettingsController.GetSettings))]
     [InlineData(nameof(SettingsController.SetSettings))]

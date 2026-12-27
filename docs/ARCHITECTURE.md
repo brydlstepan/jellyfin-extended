@@ -18,6 +18,8 @@ flowchart LR
   settingsApi --> config
   login[Login page] --> publicUsers[One-click sign-in middleware]
   publicUsers --> config
+  login --> pageMiddleware[Web client page middleware]
+  pageMiddleware --> config
   publicUsers -->|marks profiles without a password| users[Jellyfin's public user list]
 ```
 
@@ -29,7 +31,7 @@ flowchart LR
 | PlaybackInfo middleware | Rewrites the playback request of a device that should get SDR | `src/Jellyfin.Plugin.Extended/PlaybackInfoMiddleware.cs` |
 | SDR profile | Limits the device profile's video range to SDR. It doesn't touch audio | `src/Jellyfin.Plugin.Extended/SdrProfile.cs` |
 | Screen report | Decides whether a mode and a screen report mean SDR. Off always does, and Auto does only for an `sdr` report | `src/Jellyfin.Plugin.Extended/ScreenReport.cs` |
-| Web client page middleware | Adds the script to the web client's page | `src/Jellyfin.Plugin.Extended/WebClientPageMiddleware.cs` |
+| Web client page middleware | Adds the script to the web client's page, and a style that hides Forgot Password beside the profiles when that setting is on | `src/Jellyfin.Plugin.Extended/WebClientPageMiddleware.cs` |
 | Web client script | Sends the `X-Extended-Screen` header and adds the toggle to the playback settings page | `src/Jellyfin.Plugin.Extended/screen-report.js` |
 | Device API | Reads and sets the calling device's mode, using the device its token was issued to | `src/Jellyfin.Plugin.Extended/HdrOverrideController.cs` |
 | Admin API and page | Lists every device and sets any device's mode, for admins only | `src/Jellyfin.Plugin.Extended/AdminDevicesController.cs`, `Web/devices.html` |

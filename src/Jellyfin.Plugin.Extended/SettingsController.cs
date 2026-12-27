@@ -1,7 +1,6 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.Mvc.ModelBinding;
 
 namespace Jellyfin.Plugin.Extended;
 
@@ -14,6 +13,11 @@ public class ServerSettings
     /// Gets or sets a value indicating whether the login page signs in with one click to profiles without a password.
     /// </summary>
     public bool OneClickSignIn { get; set; }
+
+    /// <summary>
+    /// Gets or sets a value indicating whether the login page hides Forgot Password while it shows the profiles.
+    /// </summary>
+    public bool HideForgotPassword { get; set; }
 }
 
 /// <summary>
@@ -42,27 +46,33 @@ public class SettingsController : ControllerBase
             return BadRequest();
         }
 
-        return new ServerSettings { OneClickSignIn = plugin.OneClickSignIn };
+        return new ServerSettings
+        {
+            OneClickSignIn = plugin.OneClickSignIn,
+            HideForgotPassword = plugin.HideForgotPassword
+        };
     }
 
     /// <summary>
-    /// Changes the settings.
+    /// Changes the given settings and keeps the others.
     /// </summary>
     /// <param name="oneClickSignIn">Whether the login page signs in with one click to profiles without a password.</param>
-    /// <returns>No content.</returns>
+    /// <param name="hideForgotPassword">Whether the login page hides Forgot Password while it shows the profiles.</param>
+    /// <returns>No content, or bad request if no setting is given.</returns>
     [HttpPost]
     [Authorize(Policy = AdminOnly)]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
-    public ActionResult SetSettings([FromQuery, BindRequired] bool oneClickSignIn)
+    public ActionResult SetSettings([FromQuery] bool? oneClickSignIn = null, [FromQuery] bool? hideForgotPassword = null)
     {
         var plugin = Plugin.Instance;
-        if (plugin is null)
+        if (plugin is null || (oneClickSignIn is null && hideForgotPassword is null))
         {
             return BadRequest();
         }
 
-        plugin.OneClickSignIn = oneClickSignIn;
+        plugin.OneClickSignIn = oneClickSignIn ?? plugin.OneClickSignIn;
+        plugin.HideForgotPassword = hideForgotPassword ?? plugin.HideForgotPassword;
         return NoContent();
     }
 }

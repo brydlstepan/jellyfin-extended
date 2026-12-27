@@ -2,6 +2,8 @@ using System;
 using System.IO;
 using System.Text;
 using System.Threading.Tasks;
+using MediaBrowser.Common.Configuration;
+using MediaBrowser.Model.Serialization;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.DependencyInjection;
@@ -9,10 +11,16 @@ using Xunit;
 
 namespace Jellyfin.Plugin.Extended.Tests;
 
+// The running plugin is a static, so the classes that create one can't run at the same time.
+[Collection(nameof(Plugin))]
 public class WebClientPageMiddlewareTests
 {
     private const string Page = "<!doctype html><html><head><title>Jellyfin</title></head><body></body></html>";
     private const string Marker = "window.JellyfinExtended";
+
+    private readonly Plugin _plugin = new(
+        Stub<IApplicationPaths>.Create((method, _) => method.ReturnType == typeof(string) ? Path.GetTempPath() : null),
+        Stub<IXmlSerializer>.Create((method, _) => method.Name == nameof(IXmlSerializer.DeserializeFromFile) ? new PluginConfiguration() : null));
 
     [Theory]
     [InlineData("/web/")]
@@ -36,6 +44,19 @@ public class WebClientPageMiddlewareTests
         Assert.Contains("mypreferencesplayback", body, StringComparison.Ordinal);
         Assert.Contains("Extended/Hdr/Device'", body, StringComparison.Ordinal);
         Assert.DoesNotContain("Extended/Hdr/Devices", body, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task HidesForgotPasswordOnlyWhenTheSettingIsOn()
+    {
+        Assert.DoesNotContain("btnForgotPassword", Body(await Run("/web/", Respond(Page))), StringComparison.Ordinal);
+
+        _plugin.HideForgotPassword = true;
+
+        var context = await Run("/web/", Respond(Page));
+        Assert.Contains("btnForgotPassword", Body(context), StringComparison.Ordinal);
+        Assert.Contains(Marker, Body(context), StringComparison.Ordinal);
+        Assert.Equal(((MemoryStream)context.Response.Body).Length, context.Response.ContentLength);
     }
 
     [Fact]
