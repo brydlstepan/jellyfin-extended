@@ -50,7 +50,7 @@ For one-click sign-in, the login page asks for the public users before anyone si
 
 ## Key decisions
 
-- **One plugin:** later features join this plugin, each as its own card on the admin page.
+- **One plugin:** later features join this plugin, each as its own card on the admin page, in the Playback or User interface tab.
 - **Auto in native apps:** it leaves them unchanged, because they don't report their screen. Set those devices by hand.
 - **Settings follow the device:** they're saved on the server by device ID, so they survive a logout. New browser data means a new device ID, which starts on Auto.
 - **One-click sign-in is off by default:** it tells anyone who can open the login page which visible profiles have no password. Jellyfin 12 stopped saying so. Administrators are never marked.

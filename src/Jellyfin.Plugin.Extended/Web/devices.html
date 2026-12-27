@@ -10,7 +10,13 @@
             #extendedDevicesPage .extendedHeader { margin: 1em 0 1.5em; }
             #extendedDevicesPage .extendedHeader h2 { margin: 0; font-size: 1.75em; font-weight: 500; }
             #extendedDevicesPage .extendedHeader p { margin: .25em 0 0; opacity: .7; }
-            #extendedDevicesPage .extendedCards { display: grid; gap: 1.25em; padding-bottom: 2em; }
+            #extendedDevicesPage .extendedTabs { display: flex; flex-wrap: wrap; gap: 1.5em; margin: 0 0 1.5em; border-bottom: 1px solid rgba(127, 127, 127, .25); }
+            #extendedDevicesPage .extendedTab { margin: 0 0 -1px; padding: .6em 0; border: 0; border-bottom: 2px solid transparent; background: none; color: inherit; font: inherit; opacity: .7; cursor: pointer; }
+            #extendedDevicesPage .extendedTab:hover { opacity: 1; }
+            #extendedDevicesPage .extendedTab[aria-selected="true"] { border-bottom-color: #00a4dc; font-weight: 500; opacity: 1; }
+            #extendedDevicesPage .extendedTab:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+            #extendedDevicesPage .extendedCards[hidden] { display: none; }
+            #extendedDevicesPage .extendedCards:not([hidden]) { display: grid; gap: 1.25em; padding-bottom: 2em; }
             #extendedDevicesPage .extendedCard { padding: 1.5em; border: 1px solid rgba(127, 127, 127, .25); border-radius: 12px; }
             #extendedDevicesPage .extendedCard h3 { margin: 0; font-size: 1.25em; font-weight: 500; }
             #extendedDevicesPage .extendedModeHelp { display: grid; grid-template-columns: max-content 1fr; gap: .35em 1em; margin: 1em 0 0; }
@@ -43,10 +49,30 @@
                     <p>Features Jellyfin doesn't have.</p>
                 </header>
 
-                <!-- Each feature is one section.extendedCard. -->
-                <div class="extendedCards">
+                <div class="extendedTabs" role="tablist" aria-label="Jellyfin Extended settings">
+                    <button type="button" class="extendedTab" role="tab" id="extendedPlaybackTab" aria-controls="extendedPlayback" aria-selected="true">Playback</button>
+                    <button type="button" class="extendedTab" role="tab" id="extendedInterfaceTab" aria-controls="extendedInterface" aria-selected="false" tabindex="-1">User interface</button>
+                </div>
+
+                <!-- Each feature is one section.extendedCard in the tab it belongs to. -->
+                <div class="extendedCards" role="tabpanel" id="extendedPlayback" aria-labelledby="extendedPlaybackTab">
+                    <section class="extendedCard" aria-labelledby="extendedHdrTitle">
+                        <h3 id="extendedHdrTitle">HDR by device</h3>
+                        <dl class="extendedModeHelp">
+                            <dt>Auto</dt>
+                            <dd>A browser on an SDR screen gets HDR films transcoded to SDR. Other apps stay unchanged.</dd>
+                            <dt>HDR on</dt>
+                            <dd>The device's requests stay unchanged.</dd>
+                            <dt>HDR off</dt>
+                            <dd>HDR films are transcoded to SDR, starting with the device's next playback.</dd>
+                        </dl>
+                        <p class="extendedDevicesStatus" role="status"></p>
+                        <ul class="extendedDevicesRows"></ul>
+                    </section>
+                </div>
+                <div class="extendedCards" role="tabpanel" id="extendedInterface" aria-labelledby="extendedInterfaceTab" hidden>
                     <section class="extendedCard" aria-labelledby="extendedSettingsTitle">
-                        <h3 id="extendedSettingsTitle">Settings</h3>
+                        <h3 id="extendedSettingsTitle">Login page</h3>
                         <div class="checkboxContainer checkboxContainer-withDescription extendedSetting">
                             <label>
                                 <input type="checkbox" is="emby-checkbox" data-setting="OneClickSignIn" aria-describedby="extendedOneClickHelp" disabled />
@@ -62,19 +88,6 @@
                             <div id="extendedForgotHelp" class="fieldDescription checkboxFieldDescription">The button still shows on the form with the name and password.</div>
                         </div>
                         <p class="extendedSettingsStatus" role="status"></p>
-                    </section>
-                    <section class="extendedCard" aria-labelledby="extendedHdrTitle">
-                        <h3 id="extendedHdrTitle">HDR by device</h3>
-                        <dl class="extendedModeHelp">
-                            <dt>Auto</dt>
-                            <dd>A browser on an SDR screen gets HDR films transcoded to SDR. Other apps stay unchanged.</dd>
-                            <dt>HDR on</dt>
-                            <dd>The device's requests stay unchanged.</dd>
-                            <dt>HDR off</dt>
-                            <dd>HDR films are transcoded to SDR, starting with the device's next playback.</dd>
-                        </dl>
-                        <p class="extendedDevicesStatus" role="status"></p>
-                        <ul class="extendedDevicesRows"></ul>
                     </section>
                 </div>
             </div>
@@ -92,6 +105,34 @@
                 var status = page.querySelector('.extendedDevicesStatus');
                 var settingBoxes = Array.from(page.querySelectorAll('[data-setting]'));
                 var settingsStatus = page.querySelector('.extendedSettingsStatus');
+                var tabs = Array.from(page.querySelectorAll('.extendedTab'));
+
+                function selectTab(selected) {
+                    tabs.forEach(function (tab) {
+                        var isSelected = tab === selected;
+                        tab.setAttribute('aria-selected', isSelected);
+                        tab.tabIndex = isSelected ? 0 : -1;
+                        page.querySelector('#' + tab.getAttribute('aria-controls')).hidden = !isSelected;
+                    });
+                }
+
+                tabs.forEach(function (tab, index) {
+                    tab.addEventListener('click', function () {
+                        selectTab(tab);
+                    });
+                    tab.addEventListener('keydown', function (event) {
+                        var step = { ArrowLeft: -1, ArrowRight: 1 }[event.key];
+                        if (!step) {
+                            return;
+                        }
+                        // Jellyfin's own arrow-key navigation would move the focus a second time.
+                        event.preventDefault();
+                        event.stopPropagation();
+                        var next = tabs[(index + step + tabs.length) % tabs.length];
+                        selectTab(next);
+                        next.focus();
+                    });
+                });
 
                 function showStatus(element, text, isError) {
                     element.textContent = text;
