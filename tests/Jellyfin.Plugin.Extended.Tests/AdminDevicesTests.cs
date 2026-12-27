@@ -13,6 +13,8 @@ using Xunit;
 
 namespace Jellyfin.Plugin.Extended.Tests;
 
+// The running plugin is a static, so the classes that create one can't run at the same time.
+[Collection(nameof(Plugin))]
 public class AdminDevicesTests
 {
     private readonly Plugin _plugin = new(

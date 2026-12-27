@@ -147,6 +147,7 @@ function Get-Raw($path, $headers) {
         [pscustomobject]@{
             Status = [int]$response.StatusCode
             Encoding = $response.Content.Headers.ContentEncoding -join ','
+            Length = $response.Content.Headers.ContentLength
             Text = $response.Content.ReadAsStringAsync().GetAwaiter().GetResult()
         }
     }
@@ -397,6 +398,59 @@ try {
     Pass-Fail 'A device with two users is listed once' ($shared.Count -eq 1) "rows=$($shared.Count)"
     Pass-Fail 'It shows the latest user' ($shared[0].LastUserName -eq 'limited') $shared[0].LastUserName
 
+    '--- One-click sign-in'
+    function Set-OneClick($value) { Call POST "/Extended/Settings?oneClickSignIn=$value" $admin $null | Out-Null }
+    function Get-OneClick { (Call GET '/Extended/Settings' $admin $null).OneClickSignIn }
+    # New users start hidden, so show the ones the login page should list.
+    function Add-User($name, $userPassword, $changes) {
+        $body = @{ Name = $name }
+        if ($userPassword) { $body.Password = $userPassword }
+        $created = Call POST '/Users/New' $admin $body
+        $created.Policy.IsHidden = $false
+        foreach ($change in $changes.Keys) { $created.Policy.$change = $changes[$change] }
+        Call POST "/Users/$($created.Id)/Policy" $admin $created.Policy | Out-Null
+    }
+    function Marked($text) { (($text | ConvertFrom-Json) | Where-Object { -not $_.HasPassword }).Name -join ',' }
+
+    Add-User 'open' $null @{}
+    Add-User 'locked' ([guid]::NewGuid().ToString('N')) @{}
+    Add-User 'openadmin' $null @{ IsAdministrator = $true }
+    Add-User 'openhidden' $null @{ IsHidden = $true }
+    Add-User 'opendisabled' $null @{ IsDisabled = $true }
+
+    Pass-Fail 'It is off by default' ((Get-OneClick) -eq $false) (Get-OneClick)
+    $off = Get-Raw '/Users/Public' @{}
+    Pass-Fail 'Off: the login page lists the visible users' ((($off.Text | ConvertFrom-Json).Name -join ',') -eq 'locked,open,openadmin') (($off.Text | ConvertFrom-Json).Name -join ',')
+    Pass-Fail 'Off: nobody is marked' (-not (Marked $off.Text)) (Marked $off.Text)
+    Pass-Fail 'Off: the server still compresses' ((Get-Raw '/Users/Public' @{ 'Accept-Encoding' = 'gzip' }).Encoding -eq 'gzip') ''
+    Set-OneClick 'true'
+    $on = Get-Raw '/Users/Public' @{}
+    Pass-Fail 'On, with no restart: only the open profile is marked' ((Marked $on.Text) -eq 'open') (Marked $on.Text)
+    function With-Mark($text) {
+        $openId = ($text | ConvertFrom-Json | Where-Object Name -eq 'open').Id
+        [regex]::Replace($text, "(`"Id`":`"$openId`".*?`"HasPassword`":)true", '${1}false')
+    }
+    Pass-Fail 'On: the rest of the response is unchanged' (($on.Text -ceq (With-Mark $off.Text)) -and ($on.Text -cne $off.Text)) ''
+    foreach ($encoding in 'gzip', 'br', 'gzip, deflate, br') {
+        $compressed = Get-Raw '/Users/Public' @{ 'Accept-Encoding' = $encoding }
+        Pass-Fail "On: works with encoding '$encoding'" (($compressed.Text -ceq $on.Text) -and ($compressed.Length -eq [Text.Encoding]::UTF8.GetByteCount($on.Text))) "length=$($compressed.Length)"
+    }
+    $status = Get-StatusCode POST '/Users/AuthenticateByName' (Auth 'open-device') '{"Username":"open","Pw":""}'
+    Pass-Fail 'The open profile signs in with an empty password' ($status -eq 200) "status=$status"
+    $status = Get-StatusCode POST '/Users/AuthenticateByName' (Auth 'open-device') '{"Username":"locked","Pw":""}'
+    Pass-Fail 'A profile with a password does not' ($status -eq 401) "status=$status"
+    $files = docker exec $container sh -c "grep -l data-haspw /jellyfin/jellyfin-web/*.js"
+    Pass-Fail 'The web client still reads the mark' ([bool]$files) ''
+    Pass-Fail 'Device settings are kept' ((Get-Mode 'victim') -eq 'Off') (Get-Mode 'victim')
+    foreach ($caller in @(@{ Name = 'A non-admin'; Headers = $limited; Status = 403 }, @{ Name = 'Signed out'; Headers = $null; Status = 401 })) {
+        $status = Get-StatusCode GET '/Extended/Settings' $caller.Headers
+        Pass-Fail "$($caller.Name) cannot read the settings" ($status -eq $caller.Status) "status=$status"
+        $status = Get-StatusCode POST '/Extended/Settings?oneClickSignIn=false' $caller.Headers
+        Pass-Fail "$($caller.Name) cannot change the settings" (($status -eq $caller.Status) -and (Get-OneClick)) "status=$status"
+    }
+    $status = Get-StatusCode POST '/Extended/Settings' $admin
+    Pass-Fail 'No value is refused' (($status -eq 400) -and (Get-OneClick)) "status=$status"
+
     Admin-Set 'phone' 'Off'
 
     '--- Restart'
@@ -407,12 +461,30 @@ try {
     Pass-Fail 'HDR off survives a restart' ((Get-Mode 'off') -eq 'Off') (Get-Mode 'off')
     Expect-Playback 'HDR off still transcodes after a restart' 'off' $hdr10 (Web-Profile) $true
 
+    Pass-Fail 'One-click sign-in survives a restart' ((Marked (Get-Raw '/Users/Public' @{}).Text) -eq 'open') (Get-OneClick)
+    $on = Get-Raw '/Users/Public' @{}
+    Set-OneClick 'false'
+    $off = Get-Raw '/Users/Public' @{}
+    Pass-Fail 'Turned off again: nobody is marked' (-not (Marked $off.Text)) (Marked $off.Text)
+    Pass-Fail 'Turned off again: the rest is unchanged' ($on.Text -ceq (With-Mark $off.Text)) ''
+
     '--- Back to Auto'
     Set-Mode 'off' 'Auto'
     Pass-Fail 'The device is back on Auto' ((Get-Mode 'off') -eq 'Auto') (Get-Mode 'off')
     Expect-Playback 'Back on Auto: direct play' 'off' $hdr10 (Web-Profile) $false
     $saved = Get-Content (Join-Path $work 'config/plugins/configurations/Jellyfin.Plugin.Extended.xml') -Raw
     Pass-Fail 'The saved entry is cleared' ($saved -notmatch '<DeviceId>off</DeviceId>') ''
+
+    '--- Base URL'
+    Set-OneClick 'true'
+    $network = Call GET '/System/Configuration/network' $admin $null
+    $network.BaseUrl = '/jellyfin'
+    Call POST '/System/Configuration/network' $admin $network | Out-Null
+    docker restart $container | Out-Null
+    $base = "$base/jellyfin"
+    Wait-Server
+    $marked = Marked (Get-Raw '/Users/Public' @{ 'Accept-Encoding' = 'gzip' }).Text
+    Pass-Fail 'One-click sign-in works with a base URL' ($marked -eq 'open') $marked
 }
 finally {
     docker stop $container 2>$null | Out-Null
