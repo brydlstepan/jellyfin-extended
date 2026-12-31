@@ -144,11 +144,17 @@ function Get-Raw($path, $headers) {
         $request = [Net.Http.HttpRequestMessage]::new([Net.Http.HttpMethod]::Get, "$base$path")
         foreach ($name in $headers.Keys) { $request.Headers.TryAddWithoutValidation($name, $headers[$name]) | Out-Null }
         $response = $client.Send($request)
+        $text = $response.Content.ReadAsStringAsync().GetAwaiter().GetResult()
+        if ($response.Content.Headers.ContentEncoding -contains 'gzip') {
+            $bytes = [IO.MemoryStream]::new($response.Content.ReadAsByteArrayAsync().GetAwaiter().GetResult())
+            $text = [IO.StreamReader]::new([IO.Compression.GZipStream]::new($bytes, [IO.Compression.CompressionMode]::Decompress)).ReadToEnd()
+        }
         [pscustomobject]@{
             Status = [int]$response.StatusCode
             Encoding = $response.Content.Headers.ContentEncoding -join ','
             Length = $response.Content.Headers.ContentLength
-            Text = $response.Content.ReadAsStringAsync().GetAwaiter().GetResult()
+            Type = [string]$response.Content.Headers.ContentType
+            Text = $text
         }
     }
     finally { $client.Dispose() }
@@ -309,6 +315,7 @@ try {
         foreach ($encoding in $null, 'gzip', 'br', 'gzip, deflate, br') {
             $page = Get-Raw $path $(if ($encoding) { @{ 'Accept-Encoding' = $encoding } } else { @{} })
             Pass-Fail "$path with encoding '$encoding' has the script" (($page.Status -eq 200) -and $page.Text.Contains($marker)) "status=$($page.Status) encoding=$($page.Encoding)"
+            Pass-Fail "$path with encoding '$encoding' is compressed only if it can be" ($page.Encoding -eq $(if ($encoding -match 'gzip') { 'gzip' } else { '' })) "encoding=$($page.Encoding) length=$($page.Length)"
         }
     }
 
@@ -463,6 +470,62 @@ try {
         Pass-Fail "The web client still has $needed" ([bool]$files) ''
     }
 
+    '--- Hide library parts'
+    # The theme names the same parts, so this runs before one is picked.
+    foreach ($part in @(@{ Name = 'view button'; Setting = 'hideLibraryViewButton'; Text = 'library-view-menu' }, @{ Name = 'item count'; Setting = 'hideLibraryItemCount'; Text = 'MuiChip-root' },
+            @{ Name = 'Play All and Shuffle'; Setting = 'hideLibraryPlayButtons'; Text = 'ShuffleIcon' }, @{ Name = 'play button on cards'; Setting = 'hideCardPlayButton'; Text = 'cardOverlayFab-primary' },
+            @{ Name = 'watched and favourite buttons on cards'; Setting = 'hideCardStateButtons'; Text = '[data-action="none"]' }, @{ Name = 'menu button on cards'; Setting = 'hideCardMenuButton'; Text = '[data-action="menu"]' }, @{ Name = "buttons on people's cards"; Setting = 'hidePersonCardButtons'; Text = '.personCard' }, @{ Name = 'buttons on cards on phones'; Setting = 'hidePhoneCardButtons'; Text = '.card.card' },
+            @{ Name = 'poster on item pages'; Setting = 'hideDetailPoster'; Text = '.detailImageContainer' }, @{ Name = 'title on item pages'; Setting = 'hideDetailTitle'; Text = '.itemName' })) {
+        Pass-Fail "The $($part.Name) shows by default" (-not (Get-Raw '/web/' @{}).Text.Contains($part.Text)) ''
+        Call POST "/Extended/Settings?$($part.Setting)=true" $admin $null | Out-Null
+        Pass-Fail "On, with no restart: the page hides the $($part.Name)" ((Get-Raw '/web/' @{}).Text.Contains($part.Text)) ''
+    }
+    $styles = [regex]::Matches((Get-Raw '/web/' @{}).Text, '<link href="([^"]+\.css[^"]*)"') | ForEach-Object { (Get-Raw "/web/$($_.Groups[1].Value)" @{ 'Accept-Encoding' = 'br' }).Type }
+    Pass-Fail 'The page''s stylesheets say they are UTF-8' ($styles.Count -and -not ($styles -ne 'text/css; charset=utf-8')) ($styles -join ', ')
+    Pass-Fail 'Ratings have no colours by default' (-not (Get-Raw '/web/' @{}).Text.Contains('data-extended-rating')) ''
+    Call POST '/Extended/Settings?colorRatings=true' $admin $null | Out-Null
+    Pass-Fail 'On, with no restart: the page colours ratings' ((Get-Raw '/web/' @{}).Text.Contains('data-extended-rating')) ''
+    Pass-Fail 'Audio names are full by default' (-not (Get-Raw '/web/' @{}).Text.Contains("'.selectAudio'")) ''
+    Call POST '/Extended/Settings?simpleAudioNames=true' $admin $null | Out-Null
+    Pass-Fail 'On, with no restart: the page shortens audio names' ((Get-Raw '/web/' @{}).Text.Contains("'.selectAudio'")) ''
+    Call POST '/Extended/Settings?simpleAudioNames=false' $admin $null | Out-Null
+    Pass-Fail 'Subtitle names are full by default' (-not (Get-Raw '/web/' @{}).Text.Contains('data-extended-name')) ''
+    Call POST '/Extended/Settings?simpleSubtitleNames=true' $admin $null | Out-Null
+    Pass-Fail 'On, with no restart: the page shortens subtitle names' ((Get-Raw '/web/' @{}).Text.Contains('data-extended-name')) ''
+    Call POST '/Extended/Settings?simpleAudioNames=true' $admin $null | Out-Null
+    Pass-Fail 'With both on, the page shortens audio and subtitle names' ((Get-Raw '/web/' @{}).Text.Contains("'.selectAudio, .selectSubtitles'")) ''
+    Pass-Fail 'The video quality is text by default' (-not (Get-Raw '/web/' @{}).Text.Contains('data-extended-quality')) ''
+    Call POST '/Extended/Settings?qualityBadges=true' $admin $null | Out-Null
+    Pass-Fail 'On, with no restart: the page shows the video quality as badges' ((Get-Raw '/web/' @{}).Text.Contains('data-extended-quality')) ''
+    Pass-Fail 'The credits and tags are open by default' (-not (Get-Raw '/web/' @{}).Text.Contains('extendedMore')) ''
+    Call POST '/Extended/Settings?collapseDetails=true' $admin $null | Out-Null
+    Pass-Fail 'On, with no restart: the page collapses the credits and tags' ((Get-Raw '/web/' @{}).Text.Contains('extendedMore')) ''
+    Pass-Fail 'Menus open over their button by default' (-not (Get-Raw '/web/' @{}).Text.Contains('data-extended-placed')) ''
+    Call POST '/Extended/Settings?menusUnderButtons=true' $admin $null | Out-Null
+    Pass-Fail 'On, with no restart: the page opens menus under their button' ((Get-Raw '/web/' @{}).Text.Contains('data-extended-placed')) ''
+    $files = docker exec $container sh -c "grep -l library-view-menu /jellyfin/jellyfin-web/*.js"
+    Pass-Fail 'The web client still has library-view-menu' ([bool]$files) ''
+    foreach ($needed in 'detailImageContainer', 'detailLogo', 'nameContainer', 'starRatingContainer', 'mediaInfoCriticRating', 'selectAudio', 'selectSubtitles', 'selectSource', 'selectVideo', 'itemDetailsGroup', 'detailsGroupItem', 'itemTags', 'trackSelections', 'actionsheet-not-fullscreen') {
+        $files = docker exec $container sh -c "grep -l $needed /jellyfin/jellyfin-web/*.js /jellyfin/jellyfin-web/*.html"
+        Pass-Fail "The web client still has $needed" ([bool]$files) ''
+    }
+
+    # The theme cuts the critics' icons out of these files.
+    foreach ($icon in 'fresh', 'rotten') {
+        $status = Get-StatusCode GET "/web/assets/img/$icon.svg"
+        Pass-Fail "The web client still has $icon.svg" ($status -eq 200) "status=$status"
+    }
+
+    '--- Theme'
+    function Has-Theme { (Get-Raw '/web/' @{}).Text -match '<body[^>]*><style>/\* Cinematic dark' }
+    Pass-Fail 'There is none by default' (-not (Has-Theme)) ''
+    Call POST '/Extended/Settings?theme=CinematicDark' $admin $null | Out-Null
+    Pass-Fail 'Cinematic dark, with no restart: the page has it' (Has-Theme) ''
+    Pass-Fail 'The admin page gets its name' ((Call GET '/Extended/Settings' $admin $null).Theme -eq 'CinematicDark') ''
+    $status = Get-StatusCode POST '/Extended/Settings?theme=Unknown' $admin
+    Pass-Fail 'An unknown theme is refused' (($status -eq 400) -and (Has-Theme)) "status=$status"
+    Pass-Fail 'Hiding Forgot Password is kept' (Hides-Forgot) ''
+
     Admin-Set 'phone' 'Off'
 
     '--- Restart'
@@ -474,6 +537,11 @@ try {
     Expect-Playback 'HDR off still transcodes after a restart' 'off' $hdr10 (Web-Profile) $true
 
     Pass-Fail 'Hiding Forgot Password survives a restart' (Hides-Forgot) ''
+    Pass-Fail 'The theme choice survives a restart' (Has-Theme) ''
+    $saved = Call GET '/Extended/Settings' $admin $null
+    Pass-Fail 'The settings for parts of pages survive a restart' ($saved.HideLibraryViewButton -and $saved.HideLibraryItemCount -and $saved.HideLibraryPlayButtons -and $saved.HideCardPlayButton -and $saved.HideCardStateButtons -and $saved.HideCardMenuButton -and $saved.HidePersonCardButtons -and $saved.HidePhoneCardButtons -and $saved.HideDetailPoster -and $saved.HideDetailTitle -and $saved.ColorRatings -and $saved.SimpleAudioNames -and $saved.SimpleSubtitleNames -and $saved.QualityBadges -and $saved.CollapseDetails -and $saved.MenusUnderButtons) ''
+    Call POST '/Extended/Settings?theme=None' $admin $null | Out-Null
+    Pass-Fail 'None, with no restart: the theme is gone' (-not (Has-Theme)) ''
     Pass-Fail 'One-click sign-in survives a restart' ((Marked (Get-Raw '/Users/Public' @{}).Text) -eq 'open') (Get-OneClick)
     $on = Get-Raw '/Users/Public' @{}
     Set-OneClick 'false'

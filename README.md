@@ -16,6 +16,17 @@ A Jellyfin 12 plugin that adds new features.
 - Set your own browser from its playback settings page, which also says what Auto currently detects (v1.2 and later).
 - Sign in with one click to profiles without a password, in clients that show the web login page (v1.3 and later). Off by default.
 - Hide Forgot Password on the web login page while it shows the profiles (v1.3.1 and later). It still shows on the form with the name and password. Off by default.
+- Hide the view's name or the number of items above a library (v1.4 and later). The view's name is also the button that opens Genres, Suggestions and the other views. Both are off by default.
+- Hide Play All and Shuffle above a library, and on cards the play button, the watched and favourite buttons, the menu button, or every button on people's cards or on phones (v1.4 and later). Each has its own setting, off by default.
+- On an item's page, hide the poster if the item has artwork or a logo, and the title where the logo already shows it (v1.4 and later). Each has its own setting, off by default.
+- Colour ratings from red to green by how high they are (v1.4 and later). Off by default.
+- On an item's page and in the player, shorten the audio names to the language's code such as EN, and show the channels and the default one in the open list (v1.4 and later). Off by default.
+- On an item's page and in the player, shorten the subtitle names to the language's code, with a note for forced and SDH (v1.4 and later). Off by default.
+- On an item's page, show the video and audio quality as badges such as 4K, DoVi and 5.1, and give the versions short names such as Extended (v1.4 and later). Off by default.
+- Open menus, such as the one behind the three dots, right under their button, or right above it where there is no room, as in the player (v1.4 and later). Off by default.
+- On an item's page, collapse the credits and tags behind a Show more button (v1.4 and later). Off by default.
+- Tell browsers the encoding of Jellyfin's stylesheets, which could otherwise show icons as odd characters (v1.4 and later). Always on.
+- Pick a theme for the web client (v1.4 and later). It only changes Jellyfin's Dark theme, so users who picked another keep theirs, and the admin pages keep Jellyfin's look. Off by default.
 
 ## Usage
 
@@ -32,12 +43,15 @@ For example, if a phone shows HDR films with too much contrast, find it on the a
 
 To turn on one-click sign-in, tick **Sign in with one click for profiles without a password** in the admin page's **User interface** tab. Anyone who can open the login page can then see which visible profiles have no password, and sign in to them. Administrators without a password still get the password form, and so do users of another sign-in provider, such as LDAP.
 
+To pick a theme, use the **Themes** card in the **User interface** tab. It applies to everyone from their next page load. Custom CSS from Dashboard > Branding is applied after the theme, so use it for your own changes.
+
 ## Development
 
-This needs the .NET 10 SDK. Run the tests, then build the plugin:
+This needs the .NET 10 SDK, and Node for the page scripts' tests. Run the tests, then build the plugin:
 
 ```bash
 dotnet test tests/Jellyfin.Plugin.Extended.Tests
+node --test tests/scripts/names.test.js
 dotnet build src/Jellyfin.Plugin.Extended -c Release -o artifacts/plugin
 ```
 
