@@ -6,27 +6,48 @@
 
 A Jellyfin 12 plugin that adds new features.
 
-![The Jellyfin Extended admin page, listing devices with an Auto, HDR on or HDR off setting for each](docs/assets/admin-page.jpg)
+![The web client's home page in the Cinematic dark theme, with rows of film posters](docs/assets/theme-home.jpg)
+
+The films in these screenshots are invented, and so is their artwork. The plugin comes with no films or artwork.
 
 ## Features
 
-- Choose Auto, HDR on or HDR off for each device, so a device with wrong HDR contrast can use Jellyfin's transcoding and tone mapping instead.
-- On Auto, the default, get HDR films transcoded in a browser on an SDR screen. Native apps stay unchanged on Auto, so set those by hand.
-- Set any device from the admin page, under Dashboard > Plugins > Jellyfin Extended.
-- Set your own browser from its playback settings page, which also says what Auto currently detects (v1.2 and later).
-- Sign in with one click to profiles without a password, in clients that show the web login page (v1.3 and later). Off by default.
-- Hide Forgot Password on the web login page while it shows the profiles (v1.3.1 and later). It still shows on the form with the name and password. Off by default.
-- Hide the view's name or the number of items above a library (v1.4 and later). The view's name is also the button that opens Genres, Suggestions and the other views. Both are off by default.
-- Hide Play All and Shuffle above a library, and on cards the play button, the watched and favourite buttons, the menu button, or every button on people's cards or on phones (v1.4 and later). Each has its own setting, off by default.
-- On an item's page, hide the poster if the item has artwork or a logo, and the title where the logo already shows it (v1.4 and later). Each has its own setting, off by default.
-- Colour ratings from red to green by how high they are (v1.4 and later). Off by default.
-- On an item's page and in the player, shorten the audio names to the language's code such as EN, and show the channels and the default one in the open list (v1.4 and later). Off by default.
-- On an item's page and in the player, shorten the subtitle names to the language's code, with a note for forced and SDH (v1.4 and later). Off by default.
-- On an item's page, show the video and audio quality as badges such as 4K, DoVi and 5.1, and give the versions short names such as Extended (v1.4 and later). Off by default.
-- Open menus, such as the one behind the three dots, right under their button, or right above it where there is no room, as in the player (v1.4 and later). Off by default.
-- On an item's page, collapse the credits and tags behind a Show more button (v1.4 and later). Off by default.
-- Tell browsers the encoding of Jellyfin's stylesheets, which could otherwise show icons as odd characters (v1.4 and later). Always on.
-- Pick a theme for the web client (v1.4 and later). It only changes Jellyfin's Dark theme, so users who picked another keep theirs, and the admin pages keep Jellyfin's look. Off by default.
+The settings are under Dashboard > Plugins > Jellyfin Extended, in two tabs. HDR is on Auto for every device, and everything in the **User interface** tab is off until you turn it on.
+
+### Playback tab
+
+![The Playback tab, listing devices with an Auto, HDR on or HDR off setting for each](docs/assets/admin-playback.jpg)
+
+**HDR by device** helps when a device shows HDR films with wrong contrast. Choose for each device:
+
+| Setting | What happens |
+|---|---|
+| Auto | A browser on an SDR screen gets HDR films transcoded to SDR. Native apps stay unchanged, so set those by hand. |
+| HDR on | The device gets films as Jellyfin would send them without the plugin. |
+| HDR off | HDR films are transcoded to SDR with Jellyfin's tone mapping. |
+
+You can also set your own browser from its playback settings page, which says what Auto currently detects.
+
+### User interface tab
+
+![The User interface tab, with the theme on Cinematic dark and settings for libraries and cards](docs/assets/admin-interface.jpg)
+
+| Card | What you can do |
+|---|---|
+| Themes | Pick **Cinematic dark**: near-black, with large artwork and few borders, on computers and phones. |
+| Libraries | Hide the button with the view's name (it also opens Genres, Suggestions and the other views), the number of items, or Play All and Shuffle. |
+| Cards | Hide the play button, the watched and favourite buttons, or the menu button. Hide every button on people's cards, or on all cards on phones. |
+| Item pages | Hide the poster, or the title when the logo shows it.<br>Colour ratings from red to green by score.<br>Shorten audio and subtitle names to the language's code, such as EN, in the player too.<br>Show the quality as badges, such as 4K, DoVi and 5.1, and give versions short names, such as Extended.<br>Collapse the credits and tags behind a Show more button. |
+| Menus | Open menus right under their button instead of over it. |
+| Login page | Sign in with one click to profiles without a password, and hide Forgot Password while choosing a profile. |
+
+A film's page with the theme and most of the **Item pages** settings on:
+
+![A film's page in the Cinematic dark theme, with its logo over the artwork, coloured ratings, quality badges and short track names](docs/assets/theme-film.jpg)
+
+### Always on
+
+- Browsers are told the encoding of Jellyfin's stylesheets, which could otherwise show icons as odd characters.
 
 ## Usage
 
@@ -39,11 +60,11 @@ Requires Jellyfin 12.x, with tone mapping turned on under Dashboard > Playback >
 
 Jellyfin then downloads new versions by itself, at startup and once a day, and uses them after its next restart. Versions 1.3 and older need one last update by hand, from the catalog.
 
-For example, if a phone shows HDR films with too much contrast, find it on the admin page and set it to HDR off. Its next playback of an HDR film is transcoded to SDR.
+For example, if a phone shows HDR films with too much contrast, find it in the admin page's **Playback** tab and set it to HDR off. Its next playback of an HDR film is transcoded to SDR.
 
 To turn on one-click sign-in, tick **Sign in with one click for profiles without a password** in the admin page's **User interface** tab. Anyone who can open the login page can then see which visible profiles have no password, and sign in to them. Administrators without a password still get the password form, and so do users of another sign-in provider, such as LDAP.
 
-To pick a theme, use the **Themes** card in the **User interface** tab. It applies to everyone from their next page load. Custom CSS from Dashboard > Branding is applied after the theme, so use it for your own changes.
+To pick a theme, use the **Themes** card in the **User interface** tab. It applies to everyone from their next page load. It only changes Jellyfin's Dark theme, so users who picked another keep theirs, and the admin pages keep Jellyfin's look. Custom CSS from Dashboard > Branding is applied after the theme, so use it for your own changes.
 
 ## Development
 
