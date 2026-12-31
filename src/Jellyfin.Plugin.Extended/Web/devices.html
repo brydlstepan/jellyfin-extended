@@ -71,6 +71,145 @@
                     </section>
                 </div>
                 <div class="extendedCards" role="tabpanel" id="extendedInterface" aria-labelledby="extendedInterfaceTab" hidden>
+                    <section class="extendedCard" aria-labelledby="extendedThemesTitle">
+                        <h3 id="extendedThemesTitle">Themes</h3>
+                        <div class="selectContainer extendedSetting">
+                            <select is="emby-select" label="Theme" data-setting="Theme" aria-describedby="extendedThemeHelp" disabled>
+                                <option value="None">None (Jellyfin's own look)</option>
+                                <option value="CinematicDark">Cinematic dark</option>
+                            </select>
+                            <div id="extendedThemeHelp" class="fieldDescription">Changes the web client for everyone, from their next page load. These admin pages keep Jellyfin's look. Custom CSS from Branding is applied after the theme.</div>
+                        </div>
+                        <p class="extendedSettingsStatus" role="status"></p>
+                    </section>
+                    <section class="extendedCard" aria-labelledby="extendedLibrariesTitle">
+                        <h3 id="extendedLibrariesTitle">Libraries</h3>
+                        <div class="checkboxContainer checkboxContainer-withDescription extendedSetting">
+                            <label>
+                                <input type="checkbox" is="emby-checkbox" data-setting="HideLibraryViewButton" aria-describedby="extendedViewButtonHelp" disabled />
+                                <span>Hide the button with the view's name</span>
+                            </label>
+                            <div id="extendedViewButtonHelp" class="fieldDescription checkboxFieldDescription">It also opens the library's other views, such as Genres and Suggestions, so nobody can switch to them there.</div>
+                        </div>
+                        <div class="checkboxContainer checkboxContainer-withDescription extendedSetting">
+                            <label>
+                                <input type="checkbox" is="emby-checkbox" data-setting="HideLibraryItemCount" aria-describedby="extendedItemCountHelp" disabled />
+                                <span>Hide the number of items</span>
+                            </label>
+                            <div id="extendedItemCountHelp" class="fieldDescription checkboxFieldDescription">The number next to the view's name.</div>
+                        </div>
+                        <div class="checkboxContainer checkboxContainer-withDescription extendedSetting">
+                            <label>
+                                <input type="checkbox" is="emby-checkbox" data-setting="HideLibraryPlayButtons" aria-describedby="extendedPlayAllHelp" disabled />
+                                <span>Hide Play All and Shuffle</span>
+                            </label>
+                            <div id="extendedPlayAllHelp" class="fieldDescription checkboxFieldDescription">The buttons above a library. A film, show or album still plays from its own page.</div>
+                        </div>
+                        <p class="extendedSettingsStatus" role="status"></p>
+                    </section>
+                    <section class="extendedCard" aria-labelledby="extendedCardsTitle">
+                        <h3 id="extendedCardsTitle">Cards</h3>
+                        <div class="checkboxContainer checkboxContainer-withDescription extendedSetting">
+                            <label>
+                                <input type="checkbox" is="emby-checkbox" data-setting="HideCardPlayButton" aria-describedby="extendedCardPlayHelp" disabled />
+                                <span>Hide the play button</span>
+                            </label>
+                            <div id="extendedCardPlayHelp" class="fieldDescription checkboxFieldDescription">Playing starts on the item's own page.</div>
+                        </div>
+                        <div class="checkboxContainer checkboxContainer-withDescription extendedSetting">
+                            <label>
+                                <input type="checkbox" is="emby-checkbox" data-setting="HideCardStateButtons" aria-describedby="extendedCardStateHelp" disabled />
+                                <span>Hide the watched and favourite buttons</span>
+                            </label>
+                            <div id="extendedCardStateHelp" class="fieldDescription checkboxFieldDescription">Both stay on the item's own page.</div>
+                        </div>
+                        <div class="checkboxContainer checkboxContainer-withDescription extendedSetting">
+                            <label>
+                                <input type="checkbox" is="emby-checkbox" data-setting="HideCardMenuButton" aria-describedby="extendedCardMenuHelp" disabled />
+                                <span>Hide the menu button</span>
+                            </label>
+                            <div id="extendedCardMenuHelp" class="fieldDescription checkboxFieldDescription">The three dots. The item's own page has the same menu.</div>
+                        </div>
+                        <div class="checkboxContainer checkboxContainer-withDescription extendedSetting">
+                            <label>
+                                <input type="checkbox" is="emby-checkbox" data-setting="HidePersonCardButtons" aria-describedby="extendedPersonCardHelp" disabled />
+                                <span>Hide all buttons on people's cards</span>
+                            </label>
+                            <div id="extendedPersonCardHelp" class="fieldDescription checkboxFieldDescription">They stay on the person's own page.</div>
+                        </div>
+                        <div class="checkboxContainer checkboxContainer-withDescription extendedSetting">
+                            <label>
+                                <input type="checkbox" is="emby-checkbox" data-setting="HidePhoneCardButtons" aria-describedby="extendedPhoneCardHelp" disabled />
+                                <span>Hide all buttons on cards on phones</span>
+                            </label>
+                            <div id="extendedPhoneCardHelp" class="fieldDescription checkboxFieldDescription">Also in a window as narrow as a phone. They stay on the item's own page.</div>
+                        </div>
+                        <p class="extendedSettingsStatus" role="status"></p>
+                    </section>
+                    <section class="extendedCard" aria-labelledby="extendedDetailTitle">
+                        <h3 id="extendedDetailTitle">Item pages</h3>
+                        <div class="checkboxContainer checkboxContainer-withDescription extendedSetting">
+                            <label>
+                                <input type="checkbox" is="emby-checkbox" data-setting="HideDetailPoster" aria-describedby="extendedDetailPosterHelp" disabled />
+                                <span>Hide the poster</span>
+                            </label>
+                            <div id="extendedDetailPosterHelp" class="fieldDescription checkboxFieldDescription">For anything with artwork or a logo. Other pages, such as people's, keep their picture.</div>
+                        </div>
+                        <div class="checkboxContainer checkboxContainer-withDescription extendedSetting">
+                            <label>
+                                <input type="checkbox" is="emby-checkbox" data-setting="HideDetailTitle" aria-describedby="extendedDetailTitleHelp" disabled />
+                                <span>Hide the title when the logo shows it</span>
+                            </label>
+                            <div id="extendedDetailTitleHelp" class="fieldDescription checkboxFieldDescription">The title and the original title. Seasons, episodes and anything without a logo keep theirs. The logo can be in another language than the title. Jellyfin shows no logo on phones and in narrow windows, but the Cinematic dark theme does.</div>
+                        </div>
+                        <div class="checkboxContainer checkboxContainer-withDescription extendedSetting">
+                            <label>
+                                <input type="checkbox" is="emby-checkbox" data-setting="ColorRatings" aria-describedby="extendedColorRatingsHelp" disabled />
+                                <span>Colour ratings by score</span>
+                            </label>
+                            <div id="extendedColorRatingsHelp" class="fieldDescription checkboxFieldDescription">Up to 5 is red, up to 6.5 orange, up to 7.5 yellow and anything higher green. Critics' ratings use the same steps out of 100. Also in lists that show ratings.</div>
+                        </div>
+                        <div class="checkboxContainer checkboxContainer-withDescription extendedSetting">
+                            <label>
+                                <input type="checkbox" is="emby-checkbox" data-setting="SimpleAudioNames" aria-describedby="extendedAudioNamesHelp" disabled />
+                                <span>Simple audio names</span>
+                            </label>
+                            <div id="extendedAudioNamesHelp" class="fieldDescription checkboxFieldDescription">Shows only the language's code, such as EN. The open list adds the channels and a note for the default one, such as EN 5.1 (Default). Several in the same language keep their full names there. The player's menu looks like the open list.</div>
+                        </div>
+                        <div class="checkboxContainer checkboxContainer-withDescription extendedSetting">
+                            <label>
+                                <input type="checkbox" is="emby-checkbox" data-setting="SimpleSubtitleNames" aria-describedby="extendedSubtitleNamesHelp" disabled />
+                                <span>Simple subtitle names</span>
+                            </label>
+                            <div id="extendedSubtitleNamesHelp" class="fieldDescription checkboxFieldDescription">Shows only the language's code, such as EN. The open list adds a note for forced subtitles and SDH (for the deaf and hard of hearing). Several in the same language are numbered. The player's menu looks like the open list.</div>
+                        </div>
+                        <div class="checkboxContainer checkboxContainer-withDescription extendedSetting">
+                            <label>
+                                <input type="checkbox" is="emby-checkbox" data-setting="QualityBadges" aria-describedby="extendedQualityBadgesHelp" disabled />
+                                <span>Video and audio quality as badges</span>
+                            </label>
+                            <div id="extendedQualityBadgesHelp" class="fieldDescription checkboxFieldDescription">Shows the resolution, the HDR format and the channels of the chosen audio, such as 4K, DoVi and 5.1. Point at one for the codec or the Dolby Vision profile. With more versions, the list shows names from the files, such as Standard and Extended, or the technical details if the files have no names.</div>
+                        </div>
+                        <div class="checkboxContainer checkboxContainer-withDescription extendedSetting">
+                            <label>
+                                <input type="checkbox" is="emby-checkbox" data-setting="CollapseDetails" aria-describedby="extendedCollapseHelp" disabled />
+                                <span>Collapse the credits and tags</span>
+                            </label>
+                            <div id="extendedCollapseHelp" class="fieldDescription checkboxFieldDescription">The director, writers, studios, genres and tags open with a Show more button.</div>
+                        </div>
+                        <p class="extendedSettingsStatus" role="status"></p>
+                    </section>
+                    <section class="extendedCard" aria-labelledby="extendedMenusTitle">
+                        <h3 id="extendedMenusTitle">Menus</h3>
+                        <div class="checkboxContainer checkboxContainer-withDescription extendedSetting">
+                            <label>
+                                <input type="checkbox" is="emby-checkbox" data-setting="MenusUnderButtons" aria-describedby="extendedMenusHelp" disabled />
+                                <span>Open menus under their button</span>
+                            </label>
+                            <div id="extendedMenusHelp" class="fieldDescription checkboxFieldDescription">Such as the menu behind the three dots, which otherwise covers its button. Without enough room below, it opens right above the button, like the menus in the player.</div>
+                        </div>
+                        <p class="extendedSettingsStatus" role="status"></p>
+                    </section>
                     <section class="extendedCard" aria-labelledby="extendedSettingsTitle">
                         <h3 id="extendedSettingsTitle">Login page</h3>
                         <div class="checkboxContainer checkboxContainer-withDescription extendedSetting">
@@ -103,8 +242,9 @@
                 var page = document.querySelector('#extendedDevicesPage');
                 var rows = page.querySelector('.extendedDevicesRows');
                 var status = page.querySelector('.extendedDevicesStatus');
-                var settingBoxes = Array.from(page.querySelectorAll('[data-setting]'));
-                var settingsStatus = page.querySelector('.extendedSettingsStatus');
+                var settingFields = Array.from(page.querySelectorAll('[data-setting]'));
+                var settingsStatuses = Array.from(page.querySelectorAll('.extendedSettingsStatus'));
+                var savedSettings = {};
                 var tabs = Array.from(page.querySelectorAll('.extendedTab'));
 
                 function selectTab(selected) {
@@ -143,28 +283,37 @@
                     showStatus(status, text, isError);
                 }
 
-                function saveSetting(box) {
-                    var value = box.checked;
+                // A setting is a tick box or a select.
+                function valueKey(field) {
+                    return field.type === 'checkbox' ? 'checked' : 'value';
+                }
+
+                function saveSetting(field) {
+                    var key = valueKey(field);
+                    var name = field.getAttribute('data-setting');
+                    var value = field[key];
+                    var settingsStatus = field.closest('.extendedCard').querySelector('.extendedSettingsStatus');
                     var query = {};
-                    query[box.getAttribute('data-setting')] = value;
-                    box.disabled = true;
+                    query[name] = value;
+                    field.disabled = true;
                     showStatus(settingsStatus, '');
                     ApiClient.ajax({
                         type: 'POST',
                         url: ApiClient.getUrl('Extended/Settings', query)
                     }).then(function () {
+                        savedSettings[name] = value;
                         showStatus(settingsStatus, 'Saved.');
                     }).catch(function () {
-                        box.checked = !value;
+                        field[key] = savedSettings[name];
                         showStatus(settingsStatus, 'Could not save the setting.', true);
                     }).then(function () {
-                        box.disabled = false;
+                        field.disabled = false;
                     });
                 }
 
-                settingBoxes.forEach(function (box) {
-                    box.addEventListener('change', function () {
-                        saveSetting(box);
+                settingFields.forEach(function (field) {
+                    field.addEventListener('change', function () {
+                        saveSetting(field);
                     });
                 });
 
@@ -234,18 +383,23 @@
                 }
 
                 page.addEventListener('pageshow', function () {
-                    // The tick boxes stay disabled until they show what is saved.
-                    settingBoxes.forEach(function (box) {
-                        box.disabled = true;
+                    // The settings stay disabled until they show what is saved.
+                    settingFields.forEach(function (field) {
+                        field.disabled = true;
                     });
-                    showStatus(settingsStatus, '');
+                    settingsStatuses.forEach(function (element) {
+                        showStatus(element, '');
+                    });
                     ApiClient.getJSON(ApiClient.getUrl('Extended/Settings')).then(function (settings) {
-                        settingBoxes.forEach(function (box) {
-                            box.checked = settings[box.getAttribute('data-setting')];
-                            box.disabled = false;
+                        savedSettings = settings;
+                        settingFields.forEach(function (field) {
+                            field[valueKey(field)] = settings[field.getAttribute('data-setting')];
+                            field.disabled = false;
                         });
                     }).catch(function () {
-                        showStatus(settingsStatus, 'Could not load the settings.', true);
+                        settingsStatuses.forEach(function (element) {
+                            showStatus(element, 'Could not load the settings.', true);
+                        });
                     });
 
                     rows.textContent = '';

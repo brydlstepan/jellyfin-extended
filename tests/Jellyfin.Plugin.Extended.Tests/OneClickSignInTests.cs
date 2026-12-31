@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Reflection;
@@ -39,7 +40,7 @@ public class OneClickSignInTests
     {
         _plugin.SetMode("phone", HdrMode.Off);
 
-        var result = new SettingsController().SetSettings(true);
+        var result = new SettingsController().SetSettings(new() { OneClickSignIn = true });
 
         Assert.IsType<NoContentResult>(result);
         Assert.True(new SettingsController().GetSettings().Value!.OneClickSignIn);
@@ -50,16 +51,54 @@ public class OneClickSignInTests
     public void Setting_ChangesOnlyWhatIsGiven()
     {
         var controller = new SettingsController();
-        controller.SetSettings(oneClickSignIn: true);
-        controller.SetSettings(hideForgotPassword: true);
+        controller.SetSettings(new() { OneClickSignIn = true });
+        controller.SetSettings(new() { HideForgotPassword = true });
 
         Assert.True(controller.GetSettings().Value!.OneClickSignIn);
         Assert.True(controller.GetSettings().Value!.HideForgotPassword);
 
-        controller.SetSettings(oneClickSignIn: false);
+        controller.SetSettings(new() { OneClickSignIn = false });
 
         Assert.False(controller.GetSettings().Value!.OneClickSignIn);
         Assert.True(controller.GetSettings().Value!.HideForgotPassword);
+    }
+
+    public static TheoryData<string> Settings => new(typeof(ServerSettings).GetProperties().Select(p => p.Name));
+
+    [Theory]
+    [MemberData(nameof(Settings))]
+    public void EachSetting_IsOffUntilSavedAndChangesNoOther(string name)
+    {
+        var controller = new SettingsController();
+        var before = Values();
+        Assert.True(before[name] is false or Theme.None);
+
+        var changes = new ServerSettings();
+        object on = before[name] is false ? true : Theme.CinematicDark;
+        typeof(ServerSettings).GetProperty(name)!.SetValue(changes, on);
+        Assert.IsType<NoContentResult>(controller.SetSettings(changes));
+
+        before[name] = on;
+        Assert.Equal(before, Values());
+        Assert.Equal(on, typeof(PluginConfiguration).GetProperty(name)!.GetValue(_plugin.Configuration));
+
+        Dictionary<string, object?> Values()
+        {
+            var settings = controller.GetSettings().Value!;
+            return typeof(ServerSettings).GetProperties().ToDictionary(p => p.Name, p => p.GetValue(settings));
+        }
+    }
+
+    [Fact]
+    public void Theme_IsNoneUntilAnotherIsSaved()
+    {
+        var controller = new SettingsController();
+        Assert.Equal(Theme.None, controller.GetSettings().Value!.Theme);
+
+        Assert.IsType<NoContentResult>(controller.SetSettings(new() { Theme = Theme.CinematicDark }));
+        controller.SetSettings(new() { OneClickSignIn = true });
+
+        Assert.Equal(Theme.CinematicDark, controller.GetSettings().Value!.Theme);
     }
 
     [Fact]
@@ -68,11 +107,11 @@ public class OneClickSignInTests
         var controller = new SettingsController();
         for (var i = 0; i < 500; i++)
         {
-            controller.SetSettings(false, false);
+            controller.SetSettings(new() { OneClickSignIn = false, HideForgotPassword = false });
 
             Parallel.Invoke(
-                () => controller.SetSettings(oneClickSignIn: true),
-                () => controller.SetSettings(hideForgotPassword: true));
+                () => controller.SetSettings(new() { OneClickSignIn = true }),
+                () => controller.SetSettings(new() { HideForgotPassword = true }));
 
             Assert.True(_plugin.Configuration.OneClickSignIn && _plugin.Configuration.HideForgotPassword, $"Lost one in round {i}");
         }
@@ -80,7 +119,7 @@ public class OneClickSignInTests
 
     [Fact]
     public void Setting_RefusesARequestThatChangesNothing()
-        => Assert.IsType<BadRequestResult>(new SettingsController().SetSettings());
+        => Assert.IsType<BadRequestResult>(new SettingsController().SetSettings(new()));
 
     [Theory]
     [InlineData(nameof(SettingsController.GetSettings))]
@@ -115,7 +154,7 @@ public class OneClickSignInTests
     [InlineData("")]
     public async Task On_MarksAUserWithNoPassword(string? stored)
     {
-        _plugin.SaveSettings(oneClickSignIn: true);
+        _plugin.SaveSettings(new() { OneClickSignIn = true });
         var open = NewUser("open", password: stored);
         var locked = NewUser("locked", password: "$PBKDF2$hash");
 
@@ -130,7 +169,7 @@ public class OneClickSignInTests
     [Fact]
     public async Task On_MarksCamelCaseResponses()
     {
-        _plugin.SaveSettings(oneClickSignIn: true);
+        _plugin.SaveSettings(new() { OneClickSignIn = true });
         var user = NewUser();
 
         var context = await Run($$"""[{"hasPassword":true,"id":"{{user.Id:N}}"}]""", [user]);
@@ -163,7 +202,7 @@ public class OneClickSignInTests
     [Fact]
     public async Task On_NeverAddsAUserTheServerLeftOut()
     {
-        _plugin.SaveSettings(oneClickSignIn: true);
+        _plugin.SaveSettings(new() { OneClickSignIn = true });
         var hidden = NewUser("hidden");
         hidden.SetPermission(PermissionKind.IsHidden, true);
 
@@ -173,7 +212,7 @@ public class OneClickSignInTests
     [Fact]
     public async Task On_AsksForAPlainFullResponse()
     {
-        _plugin.SaveSettings(oneClickSignIn: true);
+        _plugin.SaveSettings(new() { OneClickSignIn = true });
 
         var context = await Run("[]", [], request =>
         {
@@ -189,7 +228,7 @@ public class OneClickSignInTests
     [InlineData("/users/public/")]
     public async Task On_WorksWithABaseUrlAndAnyCase(string path)
     {
-        _plugin.SaveSettings(oneClickSignIn: true);
+        _plugin.SaveSettings(new() { OneClickSignIn = true });
         var user = NewUser();
 
         Assert.Equal(Json(user).Replace(Entry(user), Entry(user, "false"), StringComparison.Ordinal), Body(await Run(Json(user), [user], request => request.Path = path)));
@@ -225,7 +264,7 @@ public class OneClickSignInTests
     [InlineData("[{\"HasPassword\":true}]")]
     public async Task On_LeavesUnexpectedBodiesUntouched(string body)
     {
-        _plugin.SaveSettings(oneClickSignIn: true);
+        _plugin.SaveSettings(new() { OneClickSignIn = true });
 
         Assert.Equal(body, Body(await Run(body, [NewUser()])));
     }
@@ -233,7 +272,7 @@ public class OneClickSignInTests
     [Fact]
     public async Task On_AFailedUserLookupLeavesTheResponseUntouched()
     {
-        _plugin.SaveSettings(oneClickSignIn: true);
+        _plugin.SaveSettings(new() { OneClickSignIn = true });
         var json = Json(NewUser());
 
         Assert.Equal(json, Body(await Run(json, null)));
@@ -242,7 +281,7 @@ public class OneClickSignInTests
     [Fact]
     public async Task On_AnInnerFailureStillRestoresTheResponseStream()
     {
-        _plugin.SaveSettings(oneClickSignIn: true);
+        _plugin.SaveSettings(new() { OneClickSignIn = true });
         var original = new MemoryStream();
         var context = NewContext([]);
         context.Response.Body = original;
@@ -254,7 +293,7 @@ public class OneClickSignInTests
 
     private async Task AssertUntouched(User user, Action<HttpRequest>? setUp = null, Action<HttpResponse>? respond = null)
     {
-        _plugin.SaveSettings(oneClickSignIn: true);
+        _plugin.SaveSettings(new() { OneClickSignIn = true });
 
         var context = await Run(Json(user), [user], setUp, respond);
 

@@ -9,6 +9,7 @@ A Jellyfin 12 plugin that adds features Jellyfin doesn't have. Its first feature
 - tracker: github
 - commit style: beauty
 - test: `dotnet test tests/Jellyfin.Plugin.Extended.Tests`
+- page scripts' test: `node --test tests/scripts/names.test.js`
 - build: `dotnet build src/Jellyfin.Plugin.Extended -c Release -o artifacts/plugin`
 - real-server test, after building: `pwsh tests/real-server/run.ps1`
 

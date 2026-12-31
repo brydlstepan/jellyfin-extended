@@ -1,0 +1,812 @@
+/* Cinematic dark, for Jellyfin 12 web. Blue-black, with the light blue of the glow at the top as the only accent. */
+
+/* Animations: backdrop parallax, blur behind the menu */
+@keyframes cine-parallax { to { transform: translateY(-22vh); opacity: .2; } }
+@keyframes cine-logo { to { translate: 0 12vh; } }
+@keyframes cine-bar { to { opacity: 1; } }
+@keyframes cine-leave { to { translate: 0 -40px; opacity: 0; visibility: hidden; } }
+
+/* Everything below is only for Jellyfin's Dark theme, so users who picked another one keep it whole.
+   It also skips the admin pages: Jellyfin marks them with body.dashboardDocument.
+   In here, a selector that starts at the html element must start with &:root.
+   :where() adds no specificity, and @scope would beat the server's custom CSS whatever the order. */
+:where(:root[data-theme="dark"]:not(:has(> body.dashboardDocument))) {
+  /* Palette */
+  &:root[data-theme="dark"] {
+    --jf-card-borderRadius: 12px;
+
+    --jf-palette-background-default: #070912;
+    --jf-palette-background-defaultChannel: 7 9 18;
+    --jf-palette-background-defaultImage: radial-gradient(120% 80% at 50% 0, #101a33, #070912 70%);
+    --jf-palette-background-paper: #10131f;
+    --jf-palette-background-paperChannel: 16 19 31;
+    --jf-palette-AppBar-defaultBg: #070912;
+    --jf-palette-AppBar-darkBg: #070912;
+    --jf-palette-AppBar-transparentBg: transparent;
+    --jf-palette-SnackbarContent-bg: #1a1f30;
+
+    --jf-palette-text-primary: #f3f5fa;
+    --jf-palette-text-secondary: rgba(226, 232, 245, .7);
+    --jf-palette-divider: rgba(160, 180, 230, .1);
+    /* The accent: the hue of the glow in the page background, light enough to read on it */
+    --jf-palette-primary-main: #a0b4e6;
+    --jf-palette-primary-mainChannel: 160 180 230;
+    --jf-palette-primary-light: #bccaf0;
+    --jf-palette-primary-lightChannel: 188 202 240;
+    --jf-palette-primary-dark: #8299d6;
+    --jf-palette-primary-darkChannel: 130 153 214;
+    --jf-palette-secondary-main: #a0b4e6;
+    --jf-palette-secondary-mainChannel: 160 180 230;
+    --jf-palette-secondary-light: #bccaf0;
+    --jf-palette-secondary-lightChannel: 188 202 240;
+    --jf-palette-secondary-dark: #8299d6;
+    --jf-palette-secondary-darkChannel: 130 153 214;
+    --jf-palette-Button-inheritContainedBg: rgba(160, 180, 230, .14);
+    --jf-palette-Button-inheritContainedHoverBg: rgba(160, 180, 230, .24);
+    --jf-palette-FilledInput-bg: rgba(160, 180, 230, .08);
+    --jf-palette-FilledInput-borderColor: transparent;
+  }
+  &:root {
+    --cine-artwork: 46.5vh; /* how much of the window the artwork takes on a detail page */
+  }
+
+  /* Surfaces the stock theme hardcodes to grey or bright blue */
+  &:root[data-theme="dark"] :is(.collapseContent, .paperList, .visualCardBox, .cardBox:not(.visualCardBox) .cardPadder,
+    .formDialogHeader:not(.formDialogHeader-clear), .formDialogFooter:not(.formDialogFooter-clear)) {
+    background-color: var(--jf-palette-background-paper);
+  }
+  &:root[data-theme="dark"] :is(.defaultCardBackground1, .defaultCardBackground2, .defaultCardBackground3,
+    .defaultCardBackground4, .defaultCardBackground5) {
+    background-color: #1a1f30;
+  }
+  &:root[data-theme="dark"] * { scrollbar-color: #2c344d transparent; }
+
+  /* Stock blue that ignores the palette: loading circle, sliders and progress in the player */
+  &:root[data-theme="dark"] .mdl-spinner__layer { border-color: var(--jf-palette-primary-main); }
+  &:root[data-theme="dark"] .mdl-slider { color: var(--jf-palette-primary-main); }
+  &:root[data-theme="dark"] .mdl-slider::-webkit-slider-thumb { background-color: var(--jf-palette-primary-main); }
+  &:root[data-theme="dark"] .mdl-slider::-moz-range-thumb { background-color: var(--jf-palette-primary-main); }
+  &:root[data-theme="dark"] :is(.mdl-slider-background-lower, .sliderMarker.watched, .iconOsdProgressInner, .playbackProgress > div, .listItemIcon:not(.listItemIcon-transparent)) { background-color: var(--jf-palette-primary-main); }
+
+  /* Backdrops: artwork stays visible at the top and sinks into the background */
+  &:root[data-theme="dark"] .backgroundContainer.withBackdrop {
+    opacity: 1;
+    background: linear-gradient(rgba(7, 9, 18, .55), rgba(7, 9, 18, .9) 60%, #070912);
+  }
+
+  /* Top menu: no bar, the links and icons float over the page, with a white pill on the current page */
+  &:root[data-theme="dark"] .MuiAppBar-root { background: none; box-shadow: none; }
+  /* Content scrolling under the menu blurs more and sinks into the page colour the closer it gets to the top: two layers, each masked to fade out.
+     The fades are eased, so no edge shows. */
+  .MuiAppBar-root::before, .MuiAppBar-root::after, .MuiAppBar-root + [aria-hidden="true"]::before, .MuiAppBar-root + [aria-hidden="true"]::after {
+    content: "";
+    position: absolute;
+    inset: 0 0 -96px;
+    z-index: -1;
+    pointer-events: none;
+    backdrop-filter: blur(6px);
+    mask: linear-gradient(#000 35%, rgba(0, 0, 0, .74) 55%, rgba(0, 0, 0, .5) 67%, rgba(0, 0, 0, .26) 79%, rgba(0, 0, 0, .08) 90%, transparent);
+  }
+  .MuiAppBar-root::after, .MuiAppBar-root + [aria-hidden="true"]::after {
+    background: radial-gradient(120% 80vh at 50% 0, rgba(16, 26, 51, .75), rgba(7, 9, 18, .75) 70%); /* the page background's own gradient, so it blends in from edge to edge */
+    backdrop-filter: blur(28px);
+    mask: linear-gradient(#000, rgba(0, 0, 0, .92) 20%, rgba(0, 0, 0, .74) 36%, rgba(0, 0, 0, .5) 50%, rgba(0, 0, 0, .26) 64%, rgba(0, 0, 0, .08) 80%, transparent);
+  }
+  @supports (animation-timeline: scroll()) { /* nothing to blur at the top of the page, so it fades in with the first scroll */
+    .MuiAppBar-root::before, .MuiAppBar-root::after {
+      opacity: 0;
+      animation: cine-bar linear both;
+      animation-timeline: scroll(root);
+      animation-range: 0 60px;
+    }
+    body:has(#itemDetailPage:not(.hide)) .MuiAppBar-root::before, body:has(#itemDetailPage:not(.hide)) .MuiAppBar-root::after { opacity: 1; animation: none; } /* artwork sits right under the menu there */
+  }
+  /* On an item's page the round buttons sit between the blur and the bar, so they are sharp and the bar's tooltips cover them.
+     There the hidden spacer after the bar carries the blur. */
+  .MuiAppBar-root + [aria-hidden="true"]::before, .MuiAppBar-root + [aria-hidden="true"]::after { display: none; }
+  &:root.layout-desktop body:has(#itemDetailPage:not(.hide)) .MuiAppBar-root { z-index: 1102; }
+  &:root.layout-desktop body:has(#itemDetailPage:not(.hide)) .MuiAppBar-root::before, &:root.layout-desktop body:has(#itemDetailPage:not(.hide)) .MuiAppBar-root::after { display: none; }
+  &:root.layout-desktop body:has(#itemDetailPage:not(.hide)) .MuiAppBar-root + [aria-hidden="true"]::before, &:root.layout-desktop body:has(#itemDetailPage:not(.hide)) .MuiAppBar-root + [aria-hidden="true"]::after { display: block; position: fixed; inset: 0 0 auto; z-index: 1100; height: calc(60px + 96px); }
+  .alphaPicker-fixed-right { z-index: 1101; } /* above the bar (1100), so its blur doesn't dim the first letters */
+  .MuiAppBar-root a.MuiButton-sizeMedium {
+    padding: 0 1.1rem;
+    height: 100%;
+    border-radius: 999px;
+    font-weight: 600;
+    color: rgba(243, 245, 250, .85);
+  }
+  .MuiAppBar-root :is(.MuiButton-root, .MuiIconButton-root) { transition: none; } /* stock fades only the background, so the text changed first and it flickered */
+  .MuiAppBar-root a.MuiButton-sizeMedium:hover { background: rgba(160, 180, 230, .22); color: var(--jf-palette-text-primary); }
+  .MuiAppBar-root a.MuiButton-sizeMedium.MuiButton-colorPrimary { background: #f3f5fa; color: #070912; }
+  .MuiToolbar-root:has(> .MuiStack-root > a.MuiButton-sizeMedium) { display: grid; grid-template-columns: 8.8rem auto 1fr; } /* logo, links, the rest */
+  .MuiToolbar-root > .MuiStack-root:has(> a.MuiButton-sizeMedium) {
+    grid-area: 1 / 2;
+    box-sizing: border-box;
+    height: calc(2.4rem + 8px);
+    padding: 4px;
+    gap: .5rem;
+  }
+  @media (max-width: 70em) { .MuiAppBar-root a.MuiButton-sizeMedium { padding: 0 .5rem; } }
+  .MuiAppBar-root a.MuiButton-sizeLarge { height: calc(2.4rem + 8px); padding: 0; background: none; }
+  .MuiAppBar-root a.MuiButton-sizeLarge .MuiTouchRipple-root { display: none; } /* no click effect on the logo */
+  .MuiAppBar-root a.MuiButton-sizeLarge:focus-visible { outline: 2px solid currentColor; } /* the ripple was also the keyboard focus mark */
+  /* The logo link becomes Home, the first link in the pill. Its picture stays at the left edge and still leads home, with the name
+     written again beside it. shortcut: fixed text, change it if the server gets a name of its own. */
+  .MuiToolbar-root > .MuiStack-root:has(> a.MuiButton-sizeMedium) > a.MuiButton-sizeLarge {
+    gap: 4px; /* counted twice: the hidden "Jellyfin" text sits between the icon and Home */
+    height: 100%;
+    padding: 0 1.1rem;
+    border-radius: 999px;
+    font-size: 0;
+    color: rgba(243, 245, 250, .85);
+  }
+  .MuiToolbar-root > .MuiStack-root:has(> a.MuiButton-sizeMedium) > a.MuiButton-sizeLarge::before {
+    content: "";
+    width: 20px;
+    height: 20px;
+    margin-inline-start: -4px;
+    background: currentColor;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z'/%3E%3C/svg%3E") center / contain no-repeat;
+  }
+  .MuiToolbar-root > .MuiStack-root:has(> a.MuiButton-sizeMedium) > a.MuiButton-sizeLarge::after { content: "Home"; font-size: .875rem; font-weight: 600; }
+  .MuiToolbar-root > .MuiStack-root:has(> a.MuiButton-sizeMedium) > a.MuiButton-sizeLarge:lang(cs)::after { content: "Domů"; }
+  .MuiToolbar-root > .MuiStack-root:has(> a.MuiButton-sizeMedium) > a.MuiButton-sizeLarge > .MuiButton-startIcon { position: fixed; left: 3.3%; margin: 0; gap: .5rem; align-items: center; color: var(--jf-palette-text-primary); }
+  .MuiToolbar-root > .MuiStack-root:has(> a.MuiButton-sizeMedium) > a.MuiButton-sizeLarge > .MuiButton-startIcon::after { content: "Jellyfin"; font-size: 1.15rem; font-weight: 700; }
+  .MuiToolbar-root > .MuiStack-root:has(> a.MuiButton-sizeMedium) > a.MuiButton-sizeLarge:hover:not(:has(> .MuiButton-startIcon:hover)) { background: rgba(160, 180, 230, .22); color: var(--jf-palette-text-primary); }
+  &:root:has(#indexPage:not(.hide)):not(:has(a[href="#/home?tab=1"].MuiButton-colorPrimary)) .MuiToolbar-root > .MuiStack-root:has(> a.MuiButton-sizeMedium) > a.MuiButton-sizeLarge { background: #f3f5fa; color: #070912; }
+  @media (max-width: 70em) { .MuiToolbar-root > .MuiStack-root:has(> a.MuiButton-sizeMedium) > a.MuiButton-sizeLarge { padding: 0 .5rem; } }
+  .MuiAppBar-root .MuiChip-root { background: #f3f5fa; color: #070912; }
+  .MuiToolbar-root > .MuiBox-root:has(> a[href^="#/search"]) {
+    flex: 0 0 auto;
+    height: calc(2.4rem + 8px);
+    box-sizing: border-box;
+    margin-inline: auto .6rem;
+    padding: 4px;
+    gap: .8rem;
+    align-items: center;
+  }
+  .MuiToolbar-root > .MuiBox-root:has(> a[href^="#/search"]) > .MuiIconButton-root { width: 2.4rem; height: 2.4rem; padding: 0; }
+  .MuiToolbar-root > .MuiBox-root:has(> a[href^="#/search"]) > .MuiIconButton-root:hover { background: rgba(160, 180, 230, .22); } /* same as Favourites */
+  /* Favourites and the server's own menu links (up to three) leave the links and become round icons: Favourites left of
+     Cast, the others left of Search. Browsers without anchor positioning keep them all as links. */
+  @supports (left: anchor(left)) {
+    .MuiToolbar-root { --cine-step: 3.2rem; --cine-links: 0; } /* one icon and the gap after it */
+    .MuiToolbar-root:has(> .MuiStack-root > a[target="_blank"]:nth-child(3)) { --cine-links: 1; }
+    .MuiToolbar-root:has(> .MuiStack-root > a[target="_blank"]:nth-child(4)) { --cine-links: 2; }
+    .MuiToolbar-root:has(> .MuiStack-root > a[target="_blank"]:nth-child(5)) { --cine-links: 3; }
+    .MuiToolbar-root:has(a[href="#/home?tab=1"]) > .MuiBox-root:has(> a[href^="#/search"]) { anchor-name: --cine-icons; padding-inline-start: calc(var(--cine-step) + 4px); }
+    .MuiToolbar-root > .MuiBox-root > a[href^="#/search"] { anchor-name: --cine-search; margin-inline-start: calc(var(--cine-step) * var(--cine-links)); }
+    .MuiToolbar-root > .MuiStack-root > a:is([href="#/home?tab=1"], [target="_blank"]:nth-child(-n+5)).MuiButton-sizeMedium {
+      position: absolute;
+      left: calc(anchor(--cine-icons left) + 4px);
+      top: calc(anchor(--cine-icons top) + 4px);
+      width: 2.4rem;
+      min-width: 0;
+      height: 2.4rem;
+      margin: 0;
+      padding: 0;
+      font-size: 0;
+    }
+    .MuiToolbar-root > .MuiStack-root > a[target="_blank"]:nth-child(-n+5).MuiButton-sizeMedium { left: calc(anchor(--cine-search left) - var(--cine-step) * (var(--cine-links) - var(--cine-nth, 0))); }
+    .MuiStack-root > a[target="_blank"]:nth-child(4) { --cine-nth: 1; }
+    .MuiStack-root > a[target="_blank"]:nth-child(5) { --cine-nth: 2; }
+    .MuiStack-root > a:is([href="#/home?tab=1"], [target="_blank"]:nth-child(-n+5)).MuiButton-sizeMedium > .MuiButton-startIcon.MuiButton-startIcon { display: flex; margin: 0; }
+    .MuiStack-root > a:is([href="#/home?tab=1"], [target="_blank"]:nth-child(-n+5)).MuiButton-sizeMedium :is(.MuiSvgIcon-root, .MuiIcon-root) { font-size: 1.5rem; }
+    .MuiStack-root > a:is([href="#/home?tab=1"], [target="_blank"]:nth-child(-n+5)).MuiButton-sizeMedium:not(.MuiButton-colorPrimary) { color: inherit; }
+    /* Pointing at one shows its name like the tooltips beside it: the link itself becomes the tooltip, and its icon stays where it was */
+    .MuiToolbar-root > .MuiStack-root > a:is([href="#/home?tab=1"], [target="_blank"]:nth-child(-n+5)).MuiButton-sizeMedium:is(:hover, :focus-visible) {
+      width: max-content;
+      height: auto;
+      margin-top: calc(2.4rem + 14px);
+      padding: 5px 10px;
+      translate: calc(1.2rem - 50%);
+      z-index: 1;
+      border-radius: 4px;
+      background: rgba(97, 97, 97, .92);
+      color: #fff;
+      font-size: .86rem;
+      font-weight: 500;
+      line-height: 1.35;
+      outline: none;
+    }
+    .MuiToolbar-root > .MuiStack-root > a:is([href="#/home?tab=1"], [target="_blank"]:nth-child(-n+5)).MuiButton-sizeMedium:is(:hover, :focus-visible) > .MuiButton-startIcon.MuiButton-startIcon {
+      position: absolute;
+      top: calc(-2.4rem - 14px);
+      left: calc(50% - 1.2rem);
+      width: 2.4rem;
+      height: 2.4rem;
+      align-items: center;
+      justify-content: center;
+      border-radius: 50%;
+      background: rgba(160, 180, 230, .22);
+    }
+    .MuiToolbar-root > .MuiStack-root > a:is([href="#/home?tab=1"], [target="_blank"]:nth-child(-n+5)).MuiButton-sizeMedium:is(:hover, :focus-visible).MuiButton-colorPrimary > .MuiButton-startIcon.MuiButton-startIcon { background: #f3f5fa; color: #070912; }
+    .MuiToolbar-root > .MuiStack-root > a:is([href="#/home?tab=1"], [target="_blank"]:nth-child(-n+5)).MuiButton-sizeMedium:is(:hover, :focus-visible) > .MuiTouchRipple-root { display: none; }
+  }
+  /* With the links showing, the icons and the profile picture share the right column */
+  .MuiToolbar-root > .MuiStack-root:has(> a.MuiButton-sizeMedium) ~ .MuiBox-root { grid-area: 1 / 3; justify-self: end; }
+  .MuiToolbar-root > .MuiStack-root:has(> a.MuiButton-sizeMedium) ~ .MuiBox-root:has(> a[href^="#/search"]) { margin-inline-end: 3.8rem; }
+
+  .MuiTooltip-tooltip.MuiTooltip-tooltip { padding: 5px 10px; font-size: .86rem; } /* a quarter bigger than stock */
+
+  /* Library toolbar: white pills for the view name and each group of buttons */
+  .MuiAppBar-root :is(button[aria-controls="library-view-menu"], .MuiButtonGroup-root) {
+    height: 2.4rem;
+    border-radius: 999px;
+    background: #f3f5fa;
+    color: #070912;
+    overflow: hidden;
+    box-shadow: none;
+  }
+  .MuiAppBar-root button[aria-controls="library-view-menu"] { padding: 0 .7rem 0 1.1rem; }
+  .MuiAppBar-root :is(button[aria-controls="library-view-menu"], .MuiButtonGroup-root > button):hover { background: #d5dbea; }
+  .MuiAppBar-root .MuiButtonGroup-root > button { border-color: rgba(7, 9, 18, .2); }
+  .MuiAppBar-root .MuiButtonGroup-contained > button:not(:hover) { background: none; }
+  .MuiAppBar-root .MuiButtonGroup-contained > button { color: inherit; }
+  .MuiAppBar-root .MuiButtonGroup-text > button:disabled { color: rgba(7, 9, 18, .35); }
+  /* No page arrows while there is only one page. They are also disabled while a page loads, so they wait a second before they go. */
+  .MuiAppBar-root .MuiButtonGroup-text:has(> button > [data-testid="NavigateNextIcon"]) { max-width: 10rem; }
+  .MuiAppBar-root .MuiButtonGroup-text:has(> button > [data-testid="NavigateNextIcon"]):not(:has(> button:enabled)) { max-width: 0; margin: 0; visibility: hidden; transition: max-width 0s 1s, margin 0s 1s, visibility 0s 1s; }
+  .MuiAppBar-root button[aria-controls="library-view-menu"] .MuiTypography-root { font-size: 1.15rem; }
+
+  /* Dropdown menus: rounded like the cards, with the top menu's white pill on the current item */
+  .MuiPopover-paper.MuiPopover-paper {
+    margin-top: 6px;
+    border: 1px solid rgba(255, 255, 255, .1);
+    border-radius: var(--jf-card-borderRadius);
+    background-image: none;
+    box-shadow: 0 12px 40px rgba(0, 0, 0, .6);
+  }
+  .MuiPopover-paper .MuiAccordion-root.MuiAccordion-root { background: none; } /* filter sections */
+  .MuiMenu-list.MuiMenu-list { min-width: 9.7rem; padding: 6px; }
+  .MuiMenu-list .MuiMenuItem-root { border-radius: 6px; }
+  .MuiMenu-list .MuiMenuItem-root + .MuiMenuItem-root { margin-top: 2px; }
+  .MuiMenu-list .MuiMenuItem-root:is(:hover, .Mui-focusVisible) { background: rgba(160, 180, 230, .14); }
+  .MuiMenu-list .MuiMenuItem-root.Mui-selected.Mui-selected { background: #f3f5fa; color: #070912; }
+  .MuiMenu-list .MuiMenuItem-root.Mui-selected.Mui-selected:is(:hover, .Mui-focusVisible) { background: #d5dbea; }
+
+  /* The side menu on narrow screens */
+  .MuiDrawer-paperAnchorLeft.MuiDrawer-paperAnchorLeft {
+    width: 16rem;
+    border-inline-end: 1px solid rgba(255, 255, 255, .1);
+    background: var(--jf-palette-background-paper);
+    box-shadow: 0 12px 40px rgba(0, 0, 0, .6);
+  }
+  .MuiDrawer-paperAnchorLeft .MuiListItem-root.MuiListItem-root { padding: 1px 8px; }
+  .MuiDrawer-paperAnchorLeft .MuiListItemButton-root.MuiListItemButton-root { padding-inline: .75rem; border-radius: 8px; }
+  .MuiDrawer-paperAnchorLeft .MuiListItemButton-root:is(:hover, .Mui-focusVisible) { background: rgba(160, 180, 230, .14); }
+  .MuiDrawer-paperAnchorLeft .MuiListItemButton-root.Mui-selected.Mui-selected { background: #f3f5fa; color: #070912; }
+  .MuiDrawer-paperAnchorLeft .MuiListItemButton-root.Mui-selected.Mui-selected:is(:hover, .Mui-focusVisible) { background: #d5dbea; }
+  .MuiDrawer-paperAnchorLeft .MuiListItemButton-root.Mui-selected .MuiListItemIcon-root { color: inherit; }
+  .MuiDrawer-paperAnchorLeft .MuiListSubheader-root { padding-inline: 20px; background: none; color: var(--jf-palette-text-secondary); }
+  .MuiDrawer-paperAnchorLeft .MuiDivider-root { border-color: rgba(160, 180, 230, .14); }
+
+  /* The cards' own menu (the three dots) is an older dialog; same look */
+  .actionsheet-not-fullscreen.actionsheet-not-fullscreen {
+    overflow: hidden;
+    border: 1px solid rgba(255, 255, 255, .1);
+    border-radius: var(--jf-card-borderRadius) !important;
+    background: var(--jf-palette-background-paper);
+    box-shadow: 0 12px 40px rgba(0, 0, 0, .6);
+  }
+  .actionsheet-not-fullscreen .actionSheetContent { padding: 6px !important; }
+  .actionsheet-not-fullscreen .actionSheetMenuItem { border-radius: 6px; }
+
+  /* Space above the menu; the hidden spacer after the bar keeps the page below it. In the player the bar is there but empty. */
+  &:root.layout-desktop .MuiAppBar-root:not(:empty) { padding-top: 12px; }
+  &:root.layout-desktop .MuiAppBar-root:not(:empty) + [aria-hidden="true"] { margin-bottom: 36px; } /* the web client sets the height, without the padding */
+  .MuiAppBar-root:empty::before, .MuiAppBar-root:empty::after { display: none; }
+  &:root.layout-desktop body:has(#itemDetailPage:not(.hide)) .MuiAppBar-root + [aria-hidden="true"] { height: 60px !important; margin: 0; } /* the artwork starts right under the menu there */
+  &:root.layout-desktop .MuiAppBar-root > .MuiToolbar-root ~ .MuiToolbar-root { margin-top: 12px; }
+  &:root.layout-mobile .MuiAppBar-root:has(> .MuiToolbar-root ~ .MuiToolbar-root) + [aria-hidden="true"] { margin-bottom: 1rem; } /* a library's buttons stay clear of its cards */
+
+  /* Headings and tabs */
+  .sectionTitle { font-weight: 600; letter-spacing: -.01em; color: var(--jf-palette-text-primary); }
+  /* The same gap between a heading and its cards everywhere. A heading that links somewhere brings part of it along. */
+  :not(.sectionTitleContainer-cards, .sectionTitleTextButton) > .sectionTitle.sectionTitle-cards, .sectionTitleContainer-cards { padding-bottom: 1rem; }
+  .sectionTitleContainer-cards:has(> .sectionTitleTextButton) { padding-bottom: .5rem; }
+  .emby-scrollbuttons-button.emby-scrollbuttons-button { width: 40px; height: 40px; padding: 8px; font-size: 24px; } /* whole pixels keep the arrow centred in its circle */
+  .emby-scrollbuttons-button > .material-icons { width: 24px; height: 24px; font-size: 24px; }
+  .sections .sectionTitle + .emby-scrollbuttons { translate: 0 -.47rem; } /* a heading that isn't a link sits higher */
+  .emby-scrollbuttons-button.emby-scrollbuttons-button:hover:not(:disabled) { background: rgba(160, 180, 230, .22); color: var(--jf-palette-text-primary); } /* arrows beside a row */
+  .emby-tab-button-active::after {
+    content: "";
+    position: absolute;
+    inset: auto 1.5em .9em;
+    height: 2px;
+    border-radius: 2px;
+    background: var(--jf-palette-primary-main);
+  }
+
+  /* Cards: the active one grows a little. Login profiles lack .card-hoverable, so they're listed too. */
+  .cardText-first { color: var(--jf-palette-text-primary); padding-top: .5em; }
+  .cardOverlayContainer { background: none; }
+  .cardOverlayButton.cardOverlayButton.cardOverlayButton { border-radius: 50%; }
+  .cardOverlayButton.cardOverlayButton.cardOverlayButton:is(:hover, :focus-visible) { background: #f3f5fa; color: #070912; }
+  .cardOverlayButton-br { gap: 6px; padding: 7px; filter: drop-shadow(0 0 1px rgba(0, 0, 0, .68)) drop-shadow(0 1px 4px rgba(0, 0, 0, .6)); } /* the shadow keeps the dots readable on bright posters */
+  .cardOverlayButton-br .cardOverlayButton.cardOverlayButton { width: 32px; height: 32px; min-width: 0; padding: 0; color: #fff; } /* about stock size, but round in libraries too; whole pixels keep the icon centred */
+  .cardOverlayButton-br .cardOverlayButton > :is(.cardOverlayButtonIcon, .MuiSvgIcon-root) { width: 22px !important; height: 22px !important; font-size: 22px !important; } /* stock is !important too */
+  /* Badges sit 12px from the corner, like the icons at the bottom, the numbers white */
+  .cardIndicators.cardIndicators { top: 12px; }
+  .cardIndicators.cardIndicators:dir(ltr) { right: 12px; }
+  .cardIndicators.cardIndicators:dir(rtl) { left: 12px; }
+  .countIndicator.countIndicator, .mediaSourceIndicator.mediaSourceIndicator { background: #f3f5fa; color: #070912; }
+  .mediaSourceIndicator.mediaSourceIndicator { top: 12px; inset-inline-start: 12px; }
+  /* Watched badge: an eye instead of the tick, plain white */
+  .playedIndicator.playedIndicator { background: none; box-shadow: none; color: #fff; filter: drop-shadow(0 1px 3px rgba(0, 0, 0, .4)); }
+  .playedIndicator > * { display: none; }
+  .playedIndicator::before { content: "\e8f4"; font: 1.5rem/1 "Material Icons"; }
+  /* The same eye on every button that marks something as watched, green once it is. Hearts turn red. Libraries draw both as SVG. */
+  .material-icons:is(.playstatebutton-icon-played, .playstatebutton-icon-unplayed)::before { content: "\e8f4"; }
+  .paper-icon-button-light > [data-testid="CheckIcon"] { display: none; }
+  .paper-icon-button-light:has(> [data-testid="CheckIcon"])::before { content: "\e8f4"; font: 22px/1 "Material Icons"; }
+  .material-icons.playstatebutton-icon-played, .paper-icon-button-light:has(> .MuiSvgIcon-colorError[data-testid="CheckIcon"])::before { color: #5dd97c; }
+  .material-icons.ratingbutton-icon-withrating, .paper-icon-button-light > .MuiSvgIcon-colorError[data-testid="FavoriteIcon"] { color: #ff5a5f; }
+  /* Darker on the white circle under the mouse */
+  .cardOverlayButton:is(:hover, :focus-visible) > .material-icons.playstatebutton-icon-played, .cardOverlayButton:is(:hover, :focus-visible):has(> .MuiSvgIcon-colorError[data-testid="CheckIcon"])::before { color: #2b9348; }
+  .cardOverlayButton:is(:hover, :focus-visible) > :is(.material-icons.ratingbutton-icon-withrating, .MuiSvgIcon-colorError[data-testid="FavoriteIcon"]) { color: #e03131; }
+  /* Player: white icons also under the mouse, in whole pixels so they are centred in their circles */
+  :is(.videoOsdBottom, .osdHeader, .playerStats) .paper-icon-button-light.paper-icon-button-light:is(:hover, :active, :focus):not(:disabled) { color: #fff; }
+  :is(.videoOsdBottom, .osdHeader, .playerStats) .paper-icon-button-light.paper-icon-button-light:is(:hover, :active):not(:disabled) { background-color: rgba(160, 180, 230, .22); }
+  &:root:not(.layout-tv) .videoOsdBottom .buttons .paper-icon-button-light { width: 40px; height: 40px; padding: 8px; }
+  &:root:not(.layout-tv) .videoOsdBottom .buttons .paper-icon-button-light > .material-icons { width: 24px; height: 24px; font-size: 24px; line-height: 1; }
+  .videoOsdBottom .material-icons.fast_rewind { translate: .75px; } /* the font draws these two off centre */
+  .videoOsdBottom .material-icons.fast_forward { translate: -.75px; }
+  /* The title row sits its own height (48px) below the top edge, and what belongs to it moves along */
+  &:root.layout-desktop .videoOsd-appBar { top: 48px; }
+  &:root.layout-desktop .skinHeader.osdHeader { height: calc(7.5em + 48px); }
+  &:root.layout-desktop .playerStats { top: calc(5em + 48px); }
+  body:has(#videoOsdPage:not(.hide)) .actionSheetTitle { display: none; } /* the button below already says what the menu is */
+  /* Its menus with a choice look like the dropdowns on an item's page: the chosen one is light, without a tick. The web client hides the other ticks inline. */
+  body:has(#videoOsdPage:not(.hide)) .actionsheet-not-fullscreen .actionSheetMenuItem:has(> .check) {
+    padding: .45em .9em .55em;
+    color: var(--jf-palette-text-primary);
+    > .check { display: none; }
+    > .listItemBody { padding: 0 !important; } /* so is stock's */
+    .actionSheetItemText { padding: 0; color: inherit; white-space: nowrap; }
+    & + .actionSheetMenuItem { margin-top: 2px; }
+    &:is(:hover, :focus-visible) { background: rgba(160, 180, 230, .14); }
+    &:has(> .check:not([style*="hidden"])) { background: #f3f5fa; color: #070912; }
+    &:has(> .check:not([style*="hidden"])):is(:hover, :focus-visible) { background: #d5dbea; }
+  }
+  /* Playback info: a panel like the menus, under the back arrow and the title */
+  .playerStats.playerStats {
+    z-index: 2; /* above the fade behind the title, which has 1 */
+    border: 1px solid rgba(255, 255, 255, .1);
+    border-radius: var(--jf-card-borderRadius);
+    background: rgba(16, 19, 31, .88);
+    backdrop-filter: blur(20px); /* text in the picture would mix with the panel's */
+    box-shadow: 0 12px 40px rgba(0, 0, 0, .6);
+    color: var(--jf-palette-text-primary);
+  }
+  .playerStats .playerStats-stats.playerStats-stats { padding: 1.1em 3.4em 1.3em 1.4em; line-height: 1.6; }
+  .playerStats .playerStats-stat.playerStats-stat { margin-inline: 0; }
+  .playerStats .playerStats-stat-header.playerStats-stat-header { margin: 1.1em 0 .25em; font-size: 1.1em; }
+  .playerStats .playerStats-stat-header.playerStats-stat-header:first-child { margin-top: 0; }
+  .playerStats .playerStats-stat-header .playerStats-stat-label.playerStats-stat-label { color: var(--jf-palette-text-primary); font-weight: 700; }
+  .playerStats .playerStats-stat-label.playerStats-stat-label { flex: 0 0 13em; margin-inline: 0 1em; color: var(--jf-palette-text-secondary); font-weight: 400; }
+  .playerStats .playerStats-stat-value { color: var(--jf-palette-text-primary); }
+  .playerStats .playerStats-closeButton { top: .5em; right: .5em; color: var(--jf-palette-text-secondary); }
+
+  /* Watched progress: a light pill set in from the card's edges. Home rows and libraries use different elements for it. */
+  .innerCardFooter .itemProgressBar, .card .itemLinearProgress {
+    height: 6px;
+    border-radius: 6px;
+    background: rgba(255, 255, 255, .3);
+    box-shadow: 0 1px 2px rgba(0, 0, 0, .5);
+  }
+  .innerCardFooter .itemProgressBar { margin: 4px .75rem .7rem; }
+  .card .itemLinearProgress { inset: auto .75rem .7rem; width: auto; }
+  .itemProgressBarForeground { border-radius: inherit; }
+  .itemProgressBarForeground:not(.itemProgressBarForeground-recording), .itemLinearProgress .MuiLinearProgress-bar { background: #dcd9e4; }
+  .cardScalable:has(.itemProgressBar, .itemLinearProgress) .cardOverlayButton-br { bottom: 1.25rem; } /* the corner button sits above the bar */
+  .cardScalable { border-radius: var(--jf-card-borderRadius); outline: 2px solid rgba(255, 255, 255, .05); } /* faint edge */
+  &:root.layout-desktop .card { contain: layout style; } /* stock also contains paint, which cuts off the left edge of a grown card */
+  &:root.layout-desktop .cardScalable { border-radius: var(--jf-card-borderRadius); transition: transform .25s ease-out; }
+  /* The border lies on the image: one layer lightens the image's own colours, a white line on top shows on black too */
+  &:root.layout-desktop .cardScalable { outline: none; overflow: hidden; }
+  /* Only the card itself rounds and clips. With each layer clipped on its own, the edge pixels of a grown card were see-through and showed as a thin bright line. */
+  &:root.layout-desktop .cardScalable :is(.cardPadder, .cardContent, .cardImageContainer, .cardOverlayContainer, .blurhash-canvas) { border-radius: 0 !important; }
+  &:root.layout-desktop .cardScalable :is(.cardContent, .cardImageContainer) { overflow: visible; contain: size layout style; }
+  &:root.layout-desktop .cardImageContainer canvas { clip-path: inset(1px); }
+  &:root.layout-desktop .cardScalable::before, &:root.layout-desktop .cardScalable::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    border: 3px solid rgba(255, 255, 255, .3);
+    border-radius: inherit;
+    mix-blend-mode: overlay;
+    pointer-events: none;
+  }
+  &:root.layout-desktop .cardScalable::after { border-color: rgba(255, 255, 255, .08); mix-blend-mode: normal; }
+  &:root.layout-desktop .card-hoverable:is(:hover, :focus-within) .cardScalable::before,
+  &:root.layout-desktop #loginPage .card:is(:hover, :focus-within) .cardScalable::before { border-color: rgba(255, 255, 255, .8); }
+  &:root.layout-desktop .card-hoverable:is(:hover, :focus-within) .cardScalable::after,
+  &:root.layout-desktop #loginPage .card:is(:hover, :focus-within) .cardScalable::after { border-color: rgba(255, 255, 255, .12); }
+  &:root.layout-desktop .card-hoverable:is(:hover, :focus-within) .cardScalable,
+  &:root.layout-desktop #loginPage .card:is(:hover, :focus-within) .cardScalable { transform: scale(1.02); }
+  /* Cards with a panel under the picture, as in Edit Images and its search: square and without the border */
+  &:root .visualCardBox.visualCardBox, &:root .visualCardBox .cardScalable.cardScalable { border-radius: 0; outline: none; }
+  &:root .visualCardBox .cardScalable.cardScalable::before, &:root .visualCardBox .cardScalable.cardScalable::after { display: none; }
+
+  /* The image also grows a little inside its frame. The first rule copies a home card's
+     background onto a layer of its own, so the badge and progress bar don't move. */
+  .cardImageContainer::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: inherit;
+  }
+  .cardImageContainer::before, .cardImageContainer img { transition: transform .25s ease-out !important; }
+  &:root.layout-desktop .card-hoverable:is(:hover, :focus-within) .cardImageContainer::before,
+  &:root.layout-desktop #loginPage .card:is(:hover, :focus-within) .cardImageContainer::before,
+  &:root.layout-desktop .card-hoverable:is(:hover, :focus-within) .cardImageContainer img { transform: scale(1.015); }
+
+  /* People: round 1:1 photos */
+  .personCard .cardPadder { padding-bottom: 100%; }
+  .personCard { zoom: .9; } /* a tenth smaller at every one of stock's widths, with the text and the button kept as they were */
+  .personCard :is(.cardText, .cardOverlayButton-br) { zoom: 1.1111; }
+  .personCard.personCard.personCard :is(.cardScalable, .cardPadder, .cardContent, .cardImageContainer, .cardOverlayContainer, .blurhash-canvas) { border-radius: 50%; }
+  .personCard .cardImageContainer { background-position: 50% 20%; background-size: cover; }
+  .personCard .cardOverlayButton-br.cardOverlayButton-br { right: 0; left: 0; justify-content: center; } /* the corner lies outside the circle */
+  .personCard .cardText + .cardText { padding-top: .5em; }
+
+  /* Larger posters on wide screens (stock rows: 11.6vw and 10.41vw; stock library: 9 per line) */
+  @media (min-width: 100em) { &:root.layout-desktop .overflowPortraitCard { width: 13.3vw; } }
+  @media (min-width: 120em) {
+    &:root.layout-desktop .overflowPortraitCard { width: 12.4vw; }
+    &:root.layout-desktop .libraryPage .vertical-wrap > .portraitCard { width: 12.5%; }
+  }
+
+  @media (max-width: 40em) { &:root.layout-desktop .alphaPicker-fixed-right { margin-top: 12px; } } /* as much as the bar is taller, or the first letter lies on a button */
+  .alphaPicker-fixed-right .MuiToggleButton-root:hover { background: none; color: var(--jf-palette-primary-main); }
+
+  /* Buttons and fields */
+  :is(.raised, .fab, .emby-input, .emby-textarea, .emby-select-withcolor):not(.featured-root *) { border-radius: 8px; } /* the Featured banner plugin keeps its own look */
+  .featured-root.featured-root { /* stock values */
+    --featured-theme-radius: .2em;
+    --jf-palette-text-primary: #fff;
+    --jf-palette-text-secondary: rgba(255, 255, 255, .7);
+    --jf-palette-Button-inheritContainedBg: #424242;
+    --jf-palette-Button-inheritContainedHoverBg: #616161;
+  }
+  .dialog { border-radius: 12px; }
+
+  /* Detail page: taller, brighter artwork, no solid ribbon, Play as the main button */
+  &:root[data-theme="dark"] body:has(#itemDetailPage:not(.hide)) .backgroundContainer.withBackdrop {
+    background: linear-gradient(rgba(7, 9, 18, .1), rgba(7, 9, 18, .75) 65%, #070912);
+  }
+  &:root.layout-desktop .itemBackdrop { height: var(--cine-artwork); }
+  .itemBackdrop::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(transparent 35%, var(--jf-palette-background-default));
+  }
+  /* The artwork also darkens and blurs towards the text, over the darkest stretch of the two fades: from just above the title row
+     to where the page turns solid. Two eased layers, like the ones behind the top menu. */
+  &:root.layout-desktop #itemDetailPage::before, &:root.layout-desktop #itemDetailPage::after {
+    content: "";
+    position: absolute;
+    inset: calc(var(--cine-artwork) * .65) 0 auto;
+    z-index: -1;
+    height: calc(var(--cine-artwork) * .35 + 22rem);
+    pointer-events: none;
+    background: rgba(7, 9, 18, .7);
+    backdrop-filter: blur(6px);
+    mask: linear-gradient(transparent, rgba(0, 0, 0, .08) 8%, rgba(0, 0, 0, .26) 18%, rgba(0, 0, 0, .5) 28%, rgba(0, 0, 0, .74) 38%, #000 55%);
+  }
+  &:root.layout-desktop #itemDetailPage::after {
+    background: none;
+    backdrop-filter: blur(28px);
+    mask: linear-gradient(transparent 25%, rgba(0, 0, 0, .08) 33%, rgba(0, 0, 0, .26) 42%, rgba(0, 0, 0, .5) 51%, rgba(0, 0, 0, .74) 60%, #000 75%);
+  }
+  .itemBackdrop:not([style*="url"])::after { display: none; } /* without its own artwork the fade would just leave an edge */
+  @media (max-width: 999px) { /* Jellyfin shows no artwork below 1000px, so don't leave room for it */
+    &:root.layout-desktop .itemBackdrop:not([style*="url"]) { height: 13.5rem; }
+  }
+  &:root.layout-desktop .detailLogo { inset: max(5rem, calc(var(--cine-artwork) - 7.2em - 16vh - 4rem)) 0 auto; margin-inline: auto; background-position: 50% 100%; filter: drop-shadow(0 1px 8px rgba(0, 0, 0, .45)); } /* centred, a little above the title row and never under the menu */
+  /* Jellyfin hides the logo on phones and windows below 1100px. There it follows the artwork, or the empty space in its place. */
+  &:root.layout-desktop .detailLogo { display: block; }
+  &:root.layout-mobile .detailLogo { display: block; position: relative; inset: auto; width: min(60vw, 20rem); height: 5rem; margin: -5.5rem auto .5rem; background-position: 50% 100%; filter: drop-shadow(0 1px 8px rgba(0, 0, 0, .45)); }
+  @media (max-width: 999px) {
+    &:root.layout-desktop .detailLogo { position: relative; inset: auto; width: min(60vw, 20rem); height: 5rem; margin: -9rem auto 7.9rem; }
+  }
+  &:root:is(.layout-desktop, .layout-mobile) .detailRibbon { background: none; }
+  /* One column: name, then Play and the end time, then year and ratings. The end time sits in another
+     box than the buttons, so the boxes are dissolved and everything is ordered in the ribbon itself. */
+  &:root.layout-desktop .detailRibbon { flex-wrap: wrap; align-content: flex-start; height: auto; z-index: auto; }
+  /* stock lifts the ribbon over the rest, where its empty right side would catch the clicks meant for the audio and subtitle lists */
+  &:root.layout-desktop .detailRibbon :is(.infoWrapper, .itemMiscInfo-primary:not(.hide), .mainDetailButtons) { display: contents; }
+  &:root.layout-desktop .detailRibbon :is(.nameContainer, .itemMiscInfo-secondary) { flex: 0 0 100%; min-width: 0; }
+  &:root.layout-desktop .detailImageContainer .card { margin-inline-end: -25vw; } /* as on TV: the floating poster must not push the taller ribbon aside */
+  &:root.layout-desktop .detailRibbon::before, &:root.layout-desktop .detailRibbon::after { content: ""; order: 1; flex: 0 0 100%; height: 1rem; } /* start the row of buttons and the row of badges */
+  &:root.layout-desktop .detailRibbon .btnPlay { order: 2; }
+  &:root.layout-desktop .detailRibbon .endsAt { order: 3; margin-inline: .5em 1em; }
+  &:root.layout-desktop .detailRibbon .detailButton:not(.btnPlay) { order: 4; }
+  &:root.layout-desktop .detailRibbon::after { order: 5; height: .5rem; } /* the badges bring the other half, which also parts their lines */
+  &:root.layout-desktop .detailRibbon .mediaInfoItem:not(.endsAt) { order: 6; margin-top: .5rem; }
+  &:root.layout-desktop .detailRibbon .itemMiscInfo-secondary { order: 7; }
+  .itemName { color: var(--jf-palette-text-primary); }
+  &:root.layout-desktop .itemName.parentNameLast { font-size: 2.2em; font-weight: 700; letter-spacing: -.02em; }
+  /* Year, length and age rating as pills */
+  .itemDetailPage .itemMiscInfo > .mediaInfoItem:not(.endsAt) {
+    display: flex;
+    align-items: center;
+    gap: .45em;
+    margin-inline-end: .75em;
+    padding: 4px .8em 6px; /* letters sit a pixel low in their line, so the whole content goes up by one */
+    border: 1px solid rgba(160, 180, 230, .18);
+    border-radius: 8px;
+    background-color: rgba(16, 20, 36, .75);
+    color: var(--jf-palette-text-primary);
+    font-size: 1em;
+  }
+  /* Icons for the year and the length. They have no class of their own: the length is the last plain
+     one wherever there's an end time, and a year or date is the first. Without an end time the year is the last plain one. */
+  .itemDetailPage .itemMiscInfo > [class="mediaInfoItem"]::before { font: 18px/1 "Material Icons"; }
+  .itemDetailPage .itemMiscInfo > :nth-last-child(1 of [class="mediaInfoItem"])::before { content: "\e935"; } /* calendar */
+  .itemDetailPage .itemMiscInfo:has(> .endsAt) > :nth-child(1 of [class="mediaInfoItem"])::before { content: "\e935"; }
+  .itemDetailPage .itemMiscInfo:has(> .endsAt) > :nth-last-child(1 of [class="mediaInfoItem"])::before { content: "\e8b5"; } /* clock */
+  /* Rating icons in white. The critics' one is a coloured background image, so the same file cuts out a white shape instead. */
+  .mediaInfoItem:is(.starRatingContainer, .mediaInfoCriticRating) { gap: .45em; font-weight: 700; } /* the font has no medium */
+  .mediaInfoItem .starIcon { margin: 0; color: var(--jf-palette-text-primary); }
+  .mediaInfoItem.mediaInfoCriticRating { padding-inline-start: 0; background-image: none; }
+  .mediaInfoCriticRating::before {
+    content: "";
+    width: 1.2em;
+    height: 1.2em;
+    background: var(--jf-palette-text-primary);
+    mask: url("assets/img/fresh.svg") center / contain no-repeat;
+  }
+  .mediaInfoCriticRatingRotten::before { mask-image: url("assets/img/rotten.svg"); }
+  /* Pointing at a rating shows where it comes from. Jellyfin doesn't save who gave the first one, only that it takes TMDB's unless told otherwise. */
+  .itemMiscInfo > :is(.starRatingContainer, .mediaInfoCriticRating) { position: relative; cursor: default; }
+  .itemMiscInfo > :is(.starRatingContainer, .mediaInfoCriticRating):hover::after {
+    content: "User rating, usually from TMDB";
+    position: absolute;
+    top: calc(100% + 6px);
+    left: 50%;
+    translate: -50%;
+    z-index: 2;
+    padding: 5px 10px;
+    border-radius: 4px;
+    background: rgba(97, 97, 97, .95);
+    color: #fff;
+    font-size: .86rem;
+    font-weight: 400;
+    white-space: nowrap;
+    pointer-events: none;
+  }
+  .itemMiscInfo > .starRatingContainer:lang(cs):hover::after { content: "Hodnocení diváků, obvykle z TMDB"; }
+  .itemMiscInfo > .mediaInfoCriticRating:hover::after { content: "Rotten Tomatoes critic score"; }
+  .itemMiscInfo > .mediaInfoCriticRating:lang(cs):hover::after { content: "Hodnocení kritiků z Rotten Tomatoes"; }
+  .itemDetailPage .itemMiscInfo .starIcon { font-size: 18px; } /* keeps the badge as tall as the others */
+  .itemDetailPage .itemMiscInfo > .mediaInfoItem::before, .itemDetailPage .itemMiscInfo .starIcon { translate: 0 1px; } /* level with the letters */
+  .itemDetailPage .itemGenres { margin: 0; } /* empty, as the genres are in the credits */
+  .itemDetailPage .overview { line-height: 1.7; margin-bottom: 0; } /* the paragraph inside has its own gap */
+  .itemDetailPage .tagline { margin-bottom: 0; }
+  .itemDetailPage .tagline:not(.hide) + .overview { margin-top: 0; } /* the paragraph inside brings its own gap */
+  .mainDetailButtons .btnPlay {
+    flex-direction: row;
+    gap: .4em;
+    margin-inline-end: .5em !important;
+    padding: .5em 1.3em .5em 1em !important;
+    border-radius: 8px;
+    background: #f3f5fa;
+    color: #070912;
+    transition: transform .2s ease-out;
+  }
+  .mainDetailButtons .btnPlay::after { content: attr(title); }
+  .mainDetailButtons .btnPlay:is(:hover, :focus) { background: #f3f5fa; color: #070912; }
+  .mainDetailButtons .btnPlay:is(:hover, :focus-visible) { transform: scale(1.1); }
+
+  /* The other buttons at the top right, as round icons like those in the menu above. They share a box with Play, which stays
+     where it is, so each one is placed by itself and stands as many steps from the edge as there are buttons after it. */
+  .mainDetailButtons > :nth-last-child(2 of .detailButton:not(.hide)) { --cine-nth: 1; }
+  .mainDetailButtons > :nth-last-child(3 of .detailButton:not(.hide)) { --cine-nth: 2; }
+  .mainDetailButtons > :nth-last-child(4 of .detailButton:not(.hide)) { --cine-nth: 3; }
+  .mainDetailButtons > :nth-last-child(5 of .detailButton:not(.hide)) { --cine-nth: 4; }
+  .mainDetailButtons > :nth-last-child(6 of .detailButton:not(.hide)) { --cine-nth: 5; }
+  .mainDetailButtons > :nth-last-child(7 of .detailButton:not(.hide)) { --cine-nth: 6; }
+  .mainDetailButtons > :nth-last-child(8 of .detailButton:not(.hide)) { --cine-nth: 7; }
+  .mainDetailButtons > :nth-last-child(9 of .detailButton:not(.hide)) { --cine-nth: 8; }
+  .mainDetailButtons > :nth-last-child(10 of .detailButton:not(.hide)) { --cine-nth: 9; }
+  &:root.layout-desktop .mainDetailButtons > .detailButton:not(.btnPlay, .btnReplay) {
+    position: fixed;
+    top: calc(96px - 1.2rem);
+    inset-inline-end: calc(3.3% + 20px - 1.2rem + 3.2rem * var(--cine-nth, 0) + .72rem * min(var(--cine-nth, 0), 1)); /* in line with the profile picture and the icons beside it */
+    z-index: 1101; /* the menu's blur has 1100 */
+    width: 2.4rem;
+    height: 2.4rem;
+    margin: 0;
+    padding: 0 !important;
+    border-radius: 50%;
+    color: var(--jf-palette-text-primary);
+    filter: drop-shadow(0 1px 3px rgba(0, 0, 0, .5));
+  }
+  &:root.layout-desktop .mainDetailButtons > .detailButton:not(.btnPlay, .btnReplay):is(:hover, :focus-visible) { background: rgba(160, 180, 230, .22); }
+  &:root.layout-desktop .mainDetailButtons > .detailButton:not(.btnPlay, .btnReplay) .detailButton-icon { font-size: 1.5rem !important; }
+  /* They leave with the page. Being fixed, they need the scroll position for that, and they fade before they reach the menu. */
+  @supports (animation-timeline: scroll()) {
+    &:root.layout-desktop .mainDetailButtons > .detailButton:not(.btnPlay, .btnReplay) {
+      animation: cine-leave linear both;
+      animation-timeline: scroll(root);
+      animation-range: 0 40px;
+    }
+  }
+
+  /* Detail page: the backdrop scrolls at about half the page's speed and the logo in between. Browsers without scroll timelines keep it still. */
+  @supports (animation-timeline: scroll()) {
+    @media (prefers-reduced-motion: no-preference) {
+      body:has(#itemDetailPage:not(.hide)) .backdropContainer {
+        animation: cine-parallax linear both;
+        animation-timeline: scroll(root);
+        animation-range: 0 var(--cine-artwork);
+      }
+      &:root.layout-desktop .detailLogo {
+        animation: cine-logo linear both;
+        animation-timeline: scroll(root);
+        animation-range: 0 var(--cine-artwork);
+      }
+    }
+  }
+
+  /* Detail page: track selection under the description on narrow windows and phones, then the credits and tags as one list */
+  .itemDetailPage .detailPageWrapperContainer.detailPageWrapperContainer { background: linear-gradient(transparent, var(--jf-palette-background-default) 22rem); } /* keeps text readable while it scrolls over the artwork */
+  .detailPagePrimaryContent > .detailSection { display: grid; grid-template-columns: minmax(0, 1fr); }
+  .detailPagePrimaryContent > .detailSection > .detailSectionContent { display: contents; }
+  .detailSection > .trackSelections { order: 1; }
+  .detailSectionContent > .itemExternalLinks { order: 2; }
+  .detailSection > .extendedMore { order: 3; justify-self: start; } /* the plugin's button that collapses the list */
+  .detailSection > .itemDetailsGroup { order: 4; }
+  .detailSectionContent > .itemTags { order: 5; }
+  .detailSectionContent > .seriesRecordingEditor { order: 6; }
+  .trackSelections {
+    width: 100%;
+    max-width: 44em;
+    margin: 1em 0;
+  }
+  .itemDetailsGroup { margin: 0; }
+  .itemDetailsGroup:not(:has(.detailsGroupItem)) { display: none; }
+  .detailsGroupItem.detailsGroupItem {
+    max-width: none;
+    margin: 0 !important;
+    padding: .75em 0;
+    border-top: 1px solid rgba(160, 180, 230, .12);
+  }
+  .detailsGroupItem .label.label { flex: 0 0 min(9rem, 30vw); margin: 0; font-weight: 600; color: var(--jf-palette-text-primary); }
+  .detailsGroupItem a { font-weight: 400; }
+  .trackSelections .selectContainer.selectContainer { position: relative; align-items: center; max-width: none; margin: .4em 0 !important; }
+  /* Icons replace the labels, which stay in the page for screen readers */
+  .trackSelections .selectContainer .selectLabel.selectLabel { flex: 0 0 2.6rem; margin: 0; font-size: 0; line-height: 1; }
+  .trackSelections .selectLabel::before { font: 1.5rem/1 "Material Icons"; color: var(--jf-palette-text-primary); content: "\e02c"; }
+  .trackSelections .selectSourceContainer .selectLabel::before { content: "\e04a"; }
+  .trackSelections .selectAudioContainer .selectLabel::before { content: "\e050"; }
+  .trackSelections .selectSubtitlesContainer .selectLabel::before { content: "\e048"; }
+  .trackSelections .selectContainer .detailTrackSelect.detailTrackSelect { flex: 1; min-width: 0; padding: .6em 2.4em .6em .8em; border-radius: 8px; }
+  .trackSelections .detailTrackSelect:not([disabled]) {
+    background-color: rgba(160, 180, 230, .12);
+    border: 1px solid rgba(160, 180, 230, .22);
+    color: var(--jf-palette-text-primary);
+    cursor: pointer;
+  }
+  .trackSelections .detailTrackSelect:not([disabled]):hover { background-color: rgba(160, 180, 230, .2); }
+  .trackSelections .detailTrackSelect[disabled] { background: none; }
+  .trackSelections .selectContainer.selectContainer .detailTrackSelect.detailTrackSelect.detailTrackSelect.detailTrackSelect:is(:focus, :open) { border-color: var(--jf-palette-secondary-main) !important; }
+  .trackSelections .selectArrowContainer { inset-block: 0; display: flex; align-items: center; }
+  /* The open list looks like the other menus. Browsers that can't style it show their own. */
+  @supports (appearance: base-select) {
+    .trackSelections .detailTrackSelect.detailTrackSelect:not([disabled]), .trackSelections .detailTrackSelect::picker(select) { appearance: base-select; }
+    .trackSelections .detailTrackSelect { white-space: nowrap; }
+    .trackSelections .detailTrackSelect::picker-icon, .trackSelections .detailTrackSelect option::checkmark { display: none; }
+    .trackSelections .detailTrackSelect::picker(select) {
+      position-try-order: normal; /* below the field unless it only fits above */
+      margin-block: 6px;
+      padding: 6px;
+      border: 1px solid rgba(255, 255, 255, .1);
+      border-radius: var(--jf-card-borderRadius);
+      background: var(--jf-palette-background-paper);
+      color: var(--jf-palette-text-primary);
+      box-shadow: 0 12px 40px rgba(0, 0, 0, .6);
+    }
+    .trackSelections .detailTrackSelect option { min-height: 0; padding: .45em .9em .55em; border-radius: 6px; background: none; white-space: nowrap; cursor: pointer; }
+    .trackSelections .detailTrackSelect option + option { margin-top: 2px; }
+    .trackSelections .detailTrackSelect option:is(:hover, :focus-visible) { outline: 0; background: rgba(160, 180, 230, .14); }
+    .trackSelections .detailTrackSelect option:checked { background: #f3f5fa; color: #070912; }
+    .trackSelections .detailTrackSelect option:checked:is(:hover, :focus-visible) { background: #d5dbea; }
+  }
+  /* Wide desktop windows have room for it on the right, level with the year and ratings, with the quality above. The page's main
+     part starts where the ribbon ends, so sitting on top of it puts the lists in the ribbon's last row. */
+  @media (min-width: 64em) {
+    &:root.layout-desktop .trackSelections {
+      position: absolute;
+      inset: auto auto 100%;
+      inset-inline-end: 3.3%;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      gap: .75em;
+      width: auto;
+      max-width: 50%;
+      margin: 0;
+    }
+    &:root.layout-desktop .trackSelections .selectContainer.selectContainer { margin: 0 !important; }
+    &:root.layout-desktop .trackSelections .selectVideoContainer.selectVideoContainer { order: -1; flex: 0 0 100%; justify-content: flex-end; }
+    &:root.layout-desktop .trackSelections .selectContainer .selectLabel.selectLabel { flex-basis: 2.1rem; }
+    &:root.layout-desktop .trackSelections .selectVideoContainer:has(.extendedQuality) .selectLabel::before { content: none; } /* the badges speak for themselves */
+    &:root.layout-desktop .trackSelections .selectContainer .detailTrackSelect.detailTrackSelect {
+      max-width: 24em;
+      padding: 4px 2.4em 6px .8em;
+      border: 1px solid rgba(160, 180, 230, .18);
+      background-color: rgba(16, 20, 36, .75);
+    }
+    &:root.layout-desktop .trackSelections .selectContainer .detailTrackSelect.detailTrackSelect:not([disabled]):hover { background-color: rgba(40, 48, 76, .85); }
+    &:root.layout-desktop .trackSelections .selectContainer .detailTrackSelect.detailTrackSelect[disabled] { padding-inline-end: .8em; } /* a single choice has no arrow */
+    &:root.layout-desktop .trackSelections .selectContainer .selectVideo.selectVideo.selectVideo { max-width: none; }
+    /* With the plugin's short names both lists are the same size, also with a single choice */
+    &:root.layout-desktop .trackSelections .selectContainer .extendedChosen + .detailTrackSelect.detailTrackSelect { flex: none; width: max(5.3em, calc(3.5em + .6em * var(--extended-chars, 2))); background-color: rgba(16, 20, 36, .75) !important; border-color: rgba(160, 180, 230, .18) !important; }
+    &:root.layout-desktop .trackSelections .selectContainer .extendedChosen + .detailTrackSelect.detailTrackSelect:not([disabled]):hover { background-color: rgba(40, 48, 76, .85) !important; }
+    &:root.layout-desktop .trackSelections .extendedChosen { translate: 0 -1px; }
+  }
+  /* The plugin's quality badges as plain bold text */
+  .extendedQuality.extendedQuality { gap: 1em; padding: .2em 0; }
+  .extendedQuality.extendedQuality > span { padding: 0; background: none; color: var(--jf-palette-text-primary); font-weight: 700; text-shadow: 0 1px 4px rgba(0, 0, 0, .6); }
+  .extendedQuality.extendedQuality > span::after { font-weight: 400; text-shadow: none; }
+  /* Tags as badges. The label and the commas are bare text around them, so only a zero size takes them away; the label comes back in the credits' column. */
+  .itemTags:has(a) { position: relative; margin: 0 !important; padding: .7rem 0 .2rem; padding-inline-start: min(9rem, 30vw); border-top: 1px solid rgba(160, 180, 230, .12); font-size: 0 !important; }
+  .itemTags:has(a)::before { content: "Tags"; position: absolute; inset-inline-start: 0; color: var(--jf-palette-text-primary); font-size: 1rem; font-weight: 600; line-height: 1.75rem; }
+  .itemTags:has(a):lang(cs)::before { content: "Štítky"; }
+  .itemTags a.button-link { display: inline-block; margin: 0 .3rem .5rem 0; padding: .4em .8em; border-radius: 8px; background: rgba(160, 180, 230, .1); color: var(--jf-palette-text-secondary); font-size: .875rem; font-weight: 400; }
+  .itemTags a.button-link:is(:hover, :focus-visible) { background: rgba(160, 180, 230, .22); color: var(--jf-palette-text-primary); text-decoration: none; }
+
+  /* Links to IMDb and TMDB as their logos (drawings from Simple Icons, CC0); other sites stay as text */
+  .itemExternalLinks:has(a:is([href*="imdb.com/"], [href*="themoviedb.org/"])) { margin: .2rem 0 0 !important; font-size: 0 !important; }
+  .detailSection:not(:has(> .extendedMore)) .itemExternalLinks.itemExternalLinks.itemExternalLinks { margin-bottom: 1rem !important; } /* the credits follow */
+  .itemExternalLinks a { margin-inline-end: 1rem; font-size: .9rem; vertical-align: middle; }
+  .itemExternalLinks a:is([href*="imdb.com/"], [href*="themoviedb.org/"]) { display: inline-block; height: 24px; font-size: 0; opacity: .85; }
+  .itemExternalLinks a:is([href*="imdb.com/"], [href*="themoviedb.org/"]):is(:hover, :focus-visible) { opacity: 1; }
+  .itemExternalLinks a[href*="imdb.com/"] { width: 48px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 6 24 12'%3E%3Crect y='6' width='24' height='12' rx='2' fill='%23f5c518'/%3E%3Cpath d='M4.7954 8.2603v7.3636H2.8899V8.2603h1.9055zm6.5367 0v7.3636H9.6707v-4.9704l-.6711 4.9704H7.813l-.6986-4.8618-.0066 4.8618h-1.668V8.2603h2.468c.0748.4476.1492.9694.2307 1.5734l.2712 1.8713.4407-3.4447h2.4817zm2.9772 1.3289c.0742.0404.122.108.1417.2034.0279.0953.0345.3118.0345.6442v2.8548c0 .4881-.0345.7867-.0955.8954-.0609.1152-.2304.1695-.5018.1695V9.5211c.204 0 .3457.0205.4211.0681zm-.0211 6.0347c.4543 0 .8006-.0265 1.0245-.0742.2304-.0477.4204-.1357.5694-.2648.1556-.1218.2642-.298.3251-.5219.0611-.2238.1021-.6648.1021-1.3224v-2.5832c0-.6986-.0271-1.1668-.0742-1.4039-.041-.237-.1431-.4543-.3126-.6437-.1695-.1973-.4198-.3324-.7456-.421-.3191-.0808-.8542-.1285-1.7694-.1285h-1.4244v7.3636h2.3051zm5.14-1.7827c0 .3523-.0199.5762-.0544.6708-.033.0947-.1894.1424-.3046.1424-.1086 0-.19-.0477-.2238-.1351-.041-.0887-.0609-.2986-.0609-.6238v-1.9469c0-.3324.0199-.5423.0543-.6237.0338-.0808.1086-.122.2171-.122.1153 0 .2709.0412.3114.1425.041.0947.0609.2986.0609.6032v1.8926zm-2.4747-5.5809v7.3636h1.7157l.1152-.4675c.1556.1894.3251.3324.5152.4271.1828.0881.4608.1357.678.1357.3047 0 .5629-.0748.7802-.237.2165-.1562.3589-.3462.4198-.5628.0543-.2173.0887-.543.0887-.9841v-2.0675c0-.4409-.0139-.7324-.0344-.8681-.0199-.1357-.0742-.2781-.1695-.4204-.1021-.1425-.2437-.251-.4272-.3325-.1834-.0742-.3999-.1152-.6576-.1152-.2172 0-.4952.0477-.6846.1285-.1835.0887-.353.2238-.5086.4007V8.2603h-1.8309z'/%3E%3C/svg%3E") center / contain no-repeat; }
+  .itemExternalLinks a[href*="themoviedb.org/"] { width: 32px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 3 24 18'%3E%3ClinearGradient id='a'%3E%3Cstop stop-color='%2390cea1'/%3E%3Cstop offset='1' stop-color='%2301b4e4'/%3E%3C/linearGradient%3E%3Cpath fill='url(%23a)' d='M6.62 12a2.291 2.291 0 0 1 2.292-2.295h-.013A2.291 2.291 0 0 1 11.189 12a2.291 2.291 0 0 1-2.29 2.291h.013A2.291 2.291 0 0 1 6.62 12zm10.72-4.062h4.266a2.291 2.291 0 0 0 2.29-2.291 2.291 2.291 0 0 0-2.29-2.296H17.34a2.291 2.291 0 0 0-2.291 2.296 2.291 2.291 0 0 0 2.29 2.29zM2.688 20.645h8.285a2.291 2.291 0 0 0 2.291-2.292 2.291 2.291 0 0 0-2.29-2.295H2.687a2.291 2.291 0 0 0-2.291 2.295 2.291 2.291 0 0 0 2.29 2.292zm10.881-6.354h.81l1.894-4.586H15.19l-1.154 3.008h-.013l-1.135-3.008h-1.154zm4.208 0h1.011V9.705h-1.011zm2.878 0h3.235v-.93h-2.223v-.933h1.99v-.934h-1.99v-.855h2.107v-.934h-3.112zM1.31 7.941h1.01V4.247h1.31v-.895H0v.895h1.31zm3.747 0h1.011V5.959h1.958v1.984h1.011v-4.59h-1.01v1.711H6.061V3.351H5.057zm5.348 0h3.242v-.933H11.41v-.934h1.99v-.933h-1.99v-.856h2.107v-.934h-3.112zM.162 14.296h1.005v-3.52h.013l1.167 3.52h.765l1.206-3.52h.013v3.52h1.011v-4.59H3.82L2.755 12.7h-.013L1.686 9.705H.156zm14.534 6.353h1.641a3.188 3.188 0 0 0 .98-.149 2.531 2.531 0 0 0 .824-.437 2.123 2.123 0 0 0 .567-.713 2.193 2.193 0 0 0 .223-.983 2.399 2.399 0 0 0-.218-1.07 1.958 1.958 0 0 0-.586-.716 2.405 2.405 0 0 0-.873-.392 4.349 4.349 0 0 0-1.046-.13h-1.519zm1.013-3.656h.596a2.26 2.26 0 0 1 .606.08 1.514 1.514 0 0 1 .503.244 1.167 1.167 0 0 1 .34.412 1.28 1.28 0 0 1 .13.587 1.546 1.546 0 0 1-.13.658 1.127 1.127 0 0 1-.347.433 1.41 1.41 0 0 1-.518.238 2.797 2.797 0 0 1-.649.07h-.538zm4.686 3.656h1.88a2.997 2.997 0 0 0 .613-.064 1.735 1.735 0 0 0 .554-.214 1.221 1.221 0 0 0 .402-.39 1.105 1.105 0 0 0 .155-.606 1.188 1.188 0 0 0-.071-.415 1.01 1.01 0 0 0-.204-.34 1.087 1.087 0 0 0-.317-.24 1.297 1.297 0 0 0-.413-.13v-.012a1.203 1.203 0 0 0 .575-.366.962.962 0 0 0 .216-.648 1.081 1.081 0 0 0-.149-.603 1.022 1.022 0 0 0-.389-.354 1.673 1.673 0 0 0-.54-.169 4.463 4.463 0 0 0-.6-.041h-1.712zm1.011-3.734h.687a1.4 1.4 0 0 1 .24.022.748.748 0 0 1 .22.075.432.432 0 0 1 .16.147.418.418 0 0 1 .061.236.47.47 0 0 1-.055.233.433.433 0 0 1-.146.156.62.62 0 0 1-.204.084 1.058 1.058 0 0 1-.23.026h-.745zm0 1.835h.765a1.96 1.96 0 0 1 .266.02 1.015 1.015 0 0 1 .26.07.519.519 0 0 1 .204.152.406.406 0 0 1 .08.26.481.481 0 0 1-.06.253.519.519 0 0 1-.16.168.62.62 0 0 1-.217.09 1.155 1.155 0 0 1-.237.027H21.4z'/%3E%3C/svg%3E") center / contain no-repeat; }
+
+  /* Login: the logo sits where it does after signing in, profiles are round */
+  .MuiToolbar-root > .MuiStack-root > a.MuiButton-sizeLarge:only-child { font-size: 1.15rem; }
+  .MuiToolbar-root > .MuiStack-root > a.MuiButton-sizeLarge:only-child > .MuiButton-startIcon { margin: 0 .5rem 0 0; }
+  #loginPage .cardScalable { box-shadow: 0 8px 30px rgba(0, 0, 0, .5); }
+  #loginPage #divUsers :is(.cardScalable, .cardPadder, .cardContent, .cardImage, .cardImageContainer) { border-radius: 50%; }
+  #loginPage #divUsers .cardFooter { padding-top: .9rem; }
+  #loginPage #divUsers .cardText { font-size: 1.1rem; font-weight: 600; }
+  #loginPage .readOnlyContent, #loginPage form { max-width: 26em; margin-inline: auto; }
+  #loginPage .visualLoginForm h1 { margin-bottom: 2.5rem; }
+  #loginPage #divUsers { gap: clamp(1rem, 3vw, 2.5rem); }
+  #loginPage #divUsers .card { width: clamp(min(12rem, 40vw), 16vw, 16rem); }
+  #loginPage #divUsers .cardBox { margin: 0; }
+  #loginPage:has(.visualLoginForm:not(.hide)) { padding-bottom: 1.5rem !important; }
+  #loginPage > div:has(> .visualLoginForm:not(.hide)) { /* pushes Manual Login to the bottom of the screen */
+    display: flex;
+    flex-direction: column;
+    box-sizing: border-box;
+    min-height: 100%;
+    padding-bottom: 0 !important;
+  }
+  #loginPage .visualLoginForm { flex: 1 0 auto; padding-bottom: 2rem; }
+  #loginPage .readOnlyContent { width: 100%; }
+  @media (min-width: 64em) { /* desktop: 15% free on each side */
+    #loginPage > div:has(> .visualLoginForm:not(.hide)) { padding-inline: 15% !important; }
+    #loginPage #divUsers .card { width: clamp(12rem, 12vw, 16rem); }
+  }
+  #loginPage .btnManual { /* a text link instead of a button */
+    width: max-content;
+    margin-inline: auto;
+    padding: .5em;
+    background: none;
+    font-weight: 400;
+    text-decoration: underline;
+    text-underline-offset: .25em;
+  }
+  #loginPage .btnManual:is(:hover, :focus) { color: var(--jf-palette-text-primary); }
+  #loginPage .emby-input { background: rgba(16, 19, 31, .85); border-color: rgba(160, 180, 230, .2); }
+  #loginPage .emby-input:focus { border-color: var(--jf-palette-secondary-main); }
+}

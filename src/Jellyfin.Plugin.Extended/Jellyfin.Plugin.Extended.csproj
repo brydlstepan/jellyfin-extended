@@ -24,6 +24,12 @@
     <None Include="meta.json" CopyToOutputDirectory="PreserveNewest" />
     <EmbeddedResource Include="Web\devices.html" />
     <EmbeddedResource Include="screen-report.js" LogicalName="Jellyfin.Plugin.Extended.screen-report.js" />
+    <EmbeddedResource Include="rating-colors.js" LogicalName="Jellyfin.Plugin.Extended.rating-colors.js" />
+    <EmbeddedResource Include="collapse-details.js" LogicalName="Jellyfin.Plugin.Extended.collapse-details.js" />
+    <EmbeddedResource Include="menu-position.js" LogicalName="Jellyfin.Plugin.Extended.menu-position.js" />
+    <EmbeddedResource Include="quality-badges.js" LogicalName="Jellyfin.Plugin.Extended.quality-badges.js" />
+    <EmbeddedResource Include="track-names.js" LogicalName="Jellyfin.Plugin.Extended.track-names.js" />
+    <EmbeddedResource Include="Themes\cinematic-dark.css" LogicalName="Jellyfin.Plugin.Extended.CinematicDark.css" />
   </ItemGroup>
 
 </Project>
