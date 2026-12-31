@@ -141,6 +141,7 @@
         var form = options[0].closest('.trackSelections');
         options.forEach(function (option) {
             option.setAttribute('data-extended-quality', '');
+            option.parentElement.setAttribute('data-extended-wait', ''); // hides the full text until the short one is known
             if (option.parentElement.matches('.selectVideo')) {
                 form.querySelectorAll('.extendedQuality').forEach(function (old) {
                     old.remove();
@@ -153,6 +154,13 @@
             update(form, item);
         }).catch(function () {
             // The full text is still there.
+        }).then(function () {
+            // Newer options are waiting for their own answer.
+            options.forEach(function (option) {
+                if (option.isConnected) {
+                    option.parentElement.removeAttribute('data-extended-wait');
+                }
+            });
         });
     }).observe(document.documentElement, { childList: true, subtree: true });
 })();

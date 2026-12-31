@@ -504,7 +504,12 @@
     mask: linear-gradient(transparent 25%, rgba(0, 0, 0, .08) 33%, rgba(0, 0, 0, .26) 42%, rgba(0, 0, 0, .5) 51%, rgba(0, 0, 0, .74) 60%, #000 75%);
   }
   .itemBackdrop:not([style*="url"])::after { display: none; } /* without its own artwork the fade would just leave an edge */
-  @media (orientation: portrait) and (max-width: 40em) { &:root.layout-mobile .itemBackdrop[style*="url"] { height: 40vh; } } /* a third taller than stock on upright phones */
+  /* A third taller than stock on upright phones, also while the page loads, so that nothing jumps. The page has its name before it's known that there is no artwork. */
+  @media (orientation: portrait) and (max-width: 40em) {
+    &:root.layout-mobile .itemBackdrop { height: 40vh; }
+    &:root.layout-mobile #itemDetailPage:has(.nameContainer > *) .itemBackdrop:not(.lazy-hidden, [style*="url"]) { height: 30vh; }
+  }
+  &:root.layout-mobile .itemBackdrop.lazy-image-fadein-fast { animation-duration: .4s; }
   @media (max-width: 999px) { /* Jellyfin shows no artwork below 1000px, so don't leave room for it */
     &:root.layout-desktop .itemBackdrop:not([style*="url"]) { height: 13.5rem; }
   }
@@ -588,7 +593,7 @@
   .itemDetailPage .itemMiscInfo > .mediaInfoItem::before, .itemDetailPage .itemMiscInfo .starIcon { translate: 0 1px; } /* level with the letters */
   .itemDetailPage .itemGenres { margin: 0; } /* empty, as the genres are in the credits */
   .itemDetailPage .overview { line-height: 1.7; margin-bottom: 0; } /* the paragraph inside has its own gap */
-  .itemDetailPage .tagline { margin-bottom: 0; }
+  .itemDetailPage .tagline { margin-bottom: 0; font-size: 1.35em; font-weight: 600; }
   .itemDetailPage .tagline:not(.hide) + .overview { margin-top: 0; } /* the paragraph inside brings its own gap */
   .mainDetailButtons .btnPlay {
     flex-direction: row;
@@ -698,14 +703,13 @@
   .trackSelections .detailTrackSelect[disabled] { background: none; }
   .trackSelections .selectContainer.selectContainer .detailTrackSelect.detailTrackSelect.detailTrackSelect.detailTrackSelect:is(:focus, :open) { border-color: var(--jf-palette-secondary-main) !important; }
   .trackSelections .selectArrowContainer { inset-block: 0; display: flex; align-items: center; }
-  /* The open list looks like the other menus. Browsers that can't style it show their own. */
+  /* The open list looks like the other menus. Phones and browsers that can't style it show their own. */
   @supports (appearance: base-select) {
-    .trackSelections .detailTrackSelect.detailTrackSelect:not([disabled]), .trackSelections .detailTrackSelect::picker(select) { appearance: base-select; }
-    .trackSelections .detailTrackSelect { white-space: nowrap; }
-    .trackSelections .detailTrackSelect::picker-icon, .trackSelections .detailTrackSelect option::checkmark { display: none; }
-    .trackSelections .detailTrackSelect::picker(select) {
+    &:root.layout-desktop .trackSelections .detailTrackSelect.detailTrackSelect:not([disabled]), &:root.layout-desktop .trackSelections .detailTrackSelect::picker(select) { appearance: base-select; }
+    &:root.layout-desktop .trackSelections .detailTrackSelect { white-space: nowrap; }
+    &:root.layout-desktop .trackSelections .detailTrackSelect::picker-icon, &:root.layout-desktop .trackSelections .detailTrackSelect option::checkmark { display: none; }
+    &:root.layout-desktop .trackSelections .detailTrackSelect::picker(select) {
       position-try-order: normal; /* below the field unless it only fits above */
-      position-visibility: always; /* on phones the page is as tall as the screen and clips its sides, so browsers take a field further down for hidden and hide its open list too */
       margin-block: 6px;
       padding: 6px;
       border: 1px solid rgba(255, 255, 255, .1);
@@ -714,11 +718,11 @@
       color: var(--jf-palette-text-primary);
       box-shadow: 0 12px 40px rgba(0, 0, 0, .6);
     }
-    .trackSelections .detailTrackSelect option { min-height: 0; padding: .45em .9em .55em; border-radius: 6px; background: none; white-space: nowrap; cursor: pointer; }
-    .trackSelections .detailTrackSelect option + option { margin-top: 2px; }
-    .trackSelections .detailTrackSelect option:is(:hover, :focus-visible) { outline: 0; background: rgba(160, 180, 230, .14); }
-    .trackSelections .detailTrackSelect option:checked { background: #f3f5fa; color: #070912; }
-    .trackSelections .detailTrackSelect option:checked:is(:hover, :focus-visible) { background: #d5dbea; }
+    &:root.layout-desktop .trackSelections .detailTrackSelect option { min-height: 0; padding: .45em .9em .55em; border-radius: 6px; background: none; white-space: nowrap; cursor: pointer; }
+    &:root.layout-desktop .trackSelections .detailTrackSelect option + option { margin-top: 2px; }
+    &:root.layout-desktop .trackSelections .detailTrackSelect option:is(:hover, :focus-visible) { outline: 0; background: rgba(160, 180, 230, .14); }
+    &:root.layout-desktop .trackSelections .detailTrackSelect option:checked { background: #f3f5fa; color: #070912; }
+    &:root.layout-desktop .trackSelections .detailTrackSelect option:checked:is(:hover, :focus-visible) { background: #d5dbea; }
   }
   /* Wide desktop windows have room for it on the right, level with the year and ratings, with the quality above. The page's main
      part starts where the ribbon ends, so sitting on top of it puts the lists in the ribbon's last row. */

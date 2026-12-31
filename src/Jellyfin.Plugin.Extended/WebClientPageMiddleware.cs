@@ -91,6 +91,7 @@ public sealed class WebClientPageMiddleware : IStartupFilter
     // quality-badges.js adds the badges. This comes without a theme, so it only uses colours that suit any.
     private const string QualityBadgesStyle = """
         <style>
+        select[data-extended-wait] { -webkit-text-fill-color: transparent; }
         .selectVideo.selectVideo:has(+ .extendedQuality) { display: none; }
         .extendedQuality.extendedQuality ~ .selectArrowContainer { display: none; }
         .extendedQuality { display: flex; flex-wrap: wrap; gap: .5em; padding: .25em 0; }

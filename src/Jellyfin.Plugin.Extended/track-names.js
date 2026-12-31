@@ -60,19 +60,26 @@
         return used[key] > 1 ? name + ' ' + used[key] : name;
     }
 
-    // A list shows the chosen option's text, so the code covers it.
-    function showChosen(select) {
-        var option = select.selectedOptions[0];
-        if (!option || !select.querySelector('[data-extended-code]')) {
-            return;
-        }
-
+    // The text that covers a list's own. It starts empty, which hides the full name until the short one is known.
+    function coverOf(select) {
         var chosen = select.previousElementSibling;
         if (!chosen || !chosen.matches('.extendedChosen')) {
             chosen = document.createElement('span');
             chosen.className = 'extendedChosen';
             chosen.setAttribute('aria-hidden', 'true');
             select.before(chosen);
+        }
+
+        return chosen;
+    }
+
+    // A list shows the chosen option's text, so the code covers it. Without a code the list shows its own text again.
+    function showChosen(select) {
+        var option = select.selectedOptions[0];
+        var chosen = coverOf(select);
+        if (!option || !select.querySelector('[data-extended-code]')) {
+            chosen.remove();
+            return;
         }
 
         var style = getComputedStyle(select);
@@ -198,17 +205,21 @@
 
         options.forEach(function (option) {
             option.setAttribute('data-extended-name', '');
-            var chosen = option.parentElement.previousElementSibling;
-            if (chosen && chosen.matches('.extendedChosen')) {
-                chosen.remove();
-            }
+            coverOf(option.parentElement).textContent = '';
         });
+        var page = options[0].closest('.trackSelections');
         Promise.resolve().then(function () {
             return ApiClient.getItem(ApiClient.getCurrentUserId(), id);
         }).then(function (item) {
-            rename(options[0].closest('.trackSelections'), options, item);
+            // Newer options are waiting for their own answer.
+            if (options[0].isConnected) {
+                rename(page, options, item);
+            }
         }).catch(function () {
-            // The full names are still there.
+            // The full names are still there, so show them.
+            if (options[0].isConnected) {
+                page.querySelectorAll(window.extendedTrackNames).forEach(showChosen);
+            }
         });
     }).observe(document.documentElement, { childList: true, subtree: true });
 })();
