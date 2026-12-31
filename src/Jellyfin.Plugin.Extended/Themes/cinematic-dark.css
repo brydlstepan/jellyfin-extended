@@ -1,11 +1,14 @@
 /* Cinematic dark, for Jellyfin 12 web. Blue-black, with the light blue of the glow at the top as the only accent. */
 
-/* Animations: backdrop parallax, blur behind the menu */
+/* Animations: backdrop parallax, blur behind the menu. Those tied to scrolling stutter on phones unless the graphics chip runs them. It can't when
+   one of them changes visibility, or when two change the same property of an element, so these are kept apart. */
 @keyframes cine-parallax { to { transform: translateY(-22vh); opacity: .2; } }
 @keyframes cine-artwork { to { translate: 0 20vh; opacity: .2; } }
 @keyframes cine-logo { to { translate: 0 12vh; } }
 @keyframes cine-bar { to { opacity: 1; } }
-@keyframes cine-leave { to { translate: 0 -40px; opacity: 0; visibility: hidden; } }
+@keyframes cine-leave { to { translate: 0 -40px; opacity: 0; } }
+@keyframes cine-gone { to { visibility: hidden; } }
+@keyframes cine-appear { from { filter: opacity(0); } }
 
 /* Everything below is only for Jellyfin's Dark theme, so users who picked another one keep it whole.
    It also skips the admin pages: Jellyfin marks them with body.dashboardDocument.
@@ -615,7 +618,7 @@
   .itemDetailPage .itemMiscInfo > .mediaInfoItem::before, .itemDetailPage .itemMiscInfo .starIcon { translate: 0 1px; } /* level with the letters */
   .itemDetailPage .itemGenres { margin: 0; } /* empty, as the genres are in the credits */
   .itemDetailPage .overview { line-height: 1.7; margin-bottom: 0; } /* the paragraph inside has its own gap */
-  .itemDetailPage .detailPagePrimaryContent { padding-top: 0; } /* the text has its own gap to the badges */
+  .itemDetailPage .detailPagePrimaryContent { padding-top: .27rem; } /* the text brings most of the gap to the badges */
   .itemDetailPage .tagline { margin-bottom: 0; font-size: 1.35em; font-weight: 600; }
   .itemDetailPage .tagline:not(.hide) + .overview { margin-top: 0; } /* the paragraph inside brings its own gap */
   .mainDetailButtons .btnPlay {
@@ -665,7 +668,7 @@
   /* They leave with the page. Being fixed, they need the scroll position for that, and they fade before they reach the menu. */
   @supports (animation-timeline: scroll()) {
     &:root:is(.layout-desktop, .layout-mobile) .mainDetailButtons > .detailButton:not(.btnPlay, .btnReplay) {
-      animation: cine-leave linear both;
+      animation: cine-leave linear both, cine-gone linear both;
       animation-timeline: scroll(root);
       animation-range: 0 40px;
     }
@@ -690,8 +693,8 @@
         animation-timeline: scroll(root);
         animation-range: 0 var(--cine-phone-artwork);
       }
-      &:root.layout-mobile .itemBackdrop.lazy-image-fadein-fast { /* with Jellyfin's own fade-in */
-        animation: fadein .4s, cine-artwork linear both;
+      &:root.layout-mobile .itemBackdrop.lazy-image-fadein-fast { /* the fade-in, in place of Jellyfin's, which changes the opacity too */
+        animation: cine-appear .4s, cine-artwork linear both;
         animation-timeline: auto, scroll(root);
         animation-range: normal, 0 var(--cine-phone-artwork);
       }

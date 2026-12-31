@@ -130,6 +130,9 @@
         }
     }
 
+    // The item from the last answer. It has all versions, so choosing another one shows its texts at once.
+    var last = {};
+
     // The web client writes new options for each item and version, and they are only text, so ask the server for the rest.
     new MutationObserver(function () {
         var options = Array.from(document.querySelectorAll(OPTIONS));
@@ -141,16 +144,24 @@
         var form = options[0].closest('.trackSelections');
         options.forEach(function (option) {
             option.setAttribute('data-extended-quality', '');
-            option.parentElement.setAttribute('data-extended-wait', ''); // hides the full text until the short one is known
+            if (last.id !== id) {
+                option.parentElement.setAttribute('data-extended-wait', ''); // hides the list until the short text is known
+            }
+
             if (option.parentElement.matches('.selectVideo')) {
                 form.querySelectorAll('.extendedQuality').forEach(function (old) {
                     old.remove();
                 });
             }
         });
+        if (last.id === id) {
+            update(form, last.item);
+        }
+
         Promise.resolve().then(function () {
             return ApiClient.getItem(ApiClient.getCurrentUserId(), id);
         }).then(function (item) {
+            last = { id: id, item: item };
             update(form, item);
         }).catch(function () {
             // The full text is still there.

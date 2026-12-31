@@ -85,6 +85,7 @@ public sealed class WebClientPageMiddleware : IStartupFilter
     private const string TrackNamesStyle = """
         <style>
         .extendedChosen { position: relative; z-index: 1; flex: none; align-self: center; width: 0; white-space: nowrap; pointer-events: none; }
+        .trackSelections:has(.extendedChosen:empty) > .selectContainer:not(:focus-within) { visibility: hidden; } /* the lists keep their room and show together once the server answers; one in use stays */
         .extendedChosen + select { -webkit-text-fill-color: transparent; }
         .extendedChosen + select option { -webkit-text-fill-color: currentcolor; }
         </style>
@@ -93,6 +94,7 @@ public sealed class WebClientPageMiddleware : IStartupFilter
     // quality-badges.js adds the badges. This comes without a theme, so it only uses colours that suit any.
     private const string QualityBadgesStyle = """
         <style>
+        .trackSelections:has([data-extended-wait]) > .selectContainer:not(:focus-within) { visibility: hidden; }
         select[data-extended-wait] { -webkit-text-fill-color: transparent; }
         .selectVideo.selectVideo:has(+ .extendedQuality) { display: none; }
         .extendedQuality.extendedQuality ~ .selectArrowContainer { display: none; }
