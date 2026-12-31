@@ -82,7 +82,7 @@ public class WebClientPageMiddlewareTests
     [Fact]
     public async Task HidesEachGroupOfButtonsOnlyWhenItsSettingIsOn()
     {
-        string[] parts = ["ShuffleIcon", "cardOverlayFab-primary", "[data-action=\"none\"]", "[data-action=\"menu\"]", ".personCard", ".card.card", ".detailImageContainer", ".detailLogo", "data-extended-rating", "data-extended-name", "data-extended-quality", "extendedMore", "data-extended-placed"];
+        string[] parts = ["ShuffleIcon", "cardOverlayFab-primary", "[data-action=\"none\"]", "[data-action=\"menu\"]", ".personCard", ".card.card", ".detailImageContainer", ".detailLogo", "data-extended-rating", "data-extended-name", "data-extended-quality", "extendedMore", "data-extended-placed", "setAttribute('data-extended-artwork'"];
         await AssertHides();
 
         _plugin.SaveSettings(new() { HideLibraryPlayButtons = true });
@@ -98,7 +98,7 @@ public class WebClientPageMiddlewareTests
         _plugin.SaveSettings(new() { HidePersonCardButtons = false, HidePhoneCardButtons = true });
         await AssertHides(parts[1], parts[5]);
         _plugin.SaveSettings(new() { HidePhoneCardButtons = false, HideDetailPoster = true });
-        await AssertHides(parts[6], parts[7]);
+        await AssertHides(parts[6], parts[7], parts[13]);
         _plugin.SaveSettings(new() { HideDetailPoster = false, HideDetailTitle = true });
         await AssertHides(parts[7]);
         _plugin.SaveSettings(new() { HideDetailTitle = false, ColorRatings = true });

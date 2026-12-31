@@ -407,7 +407,7 @@
   .itemProgressBarForeground:not(.itemProgressBarForeground-recording), .itemLinearProgress .MuiLinearProgress-bar { background: #dcd9e4; }
   .cardScalable:has(.itemProgressBar, .itemLinearProgress) .cardOverlayButton-br { bottom: 1.25rem; } /* the corner button sits above the bar */
   .cardScalable { border-radius: var(--jf-card-borderRadius); outline: 2px solid rgba(255, 255, 255, .05); } /* faint edge */
-  &:root.layout-desktop .card { contain: layout style; } /* stock also contains paint, which cuts off the left edge of a grown card */
+  &:root:is(.layout-desktop, .layout-mobile) .card { contain: layout style; } /* stock also contains paint, which cuts off the left edge: a grown card's, and the faint one on phones */
   &:root.layout-desktop .cardScalable { border-radius: var(--jf-card-borderRadius); transition: transform .25s ease-out; }
   /* The border lies on the image: one layer lightens the image's own colours, a white line on top shows on black too */
   &:root.layout-desktop .cardScalable { outline: none; overflow: hidden; }
@@ -708,6 +708,12 @@
   .detailPagePrimaryContent > .detailSection > .detailSectionContent { display: contents; }
   .detailSection > .trackSelections { order: 1; }
   .detailSectionContent > .itemExternalLinks { order: 2; }
+  .detailSection:has(> .collectionItems:not(:empty)) .itemExternalLinks, .detailSectionContent > .itemExternalLinks:has(a[href*="themoviedb.org/collection/"]) { /* a collection's: right under the badges, not below all its films */
+    order: -1;
+    margin-top: 1rem !important;
+    .layout-mobile & { text-align: center; } /* like the badges */
+    .layout-mobile & a:last-child { margin-inline-end: 0; }
+  }
   .detailSection > .extendedMore { order: 3; justify-self: start; } /* the plugin's button that collapses the list */
   .detailSection > .itemDetailsGroup { order: 4; }
   .detailSectionContent > .itemTags { order: 5; }

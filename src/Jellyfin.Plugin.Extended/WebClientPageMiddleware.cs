@@ -51,13 +51,14 @@ public sealed class WebClientPageMiddleware : IStartupFilter
     // Only for items with artwork or a logo, so a person's page keeps its photo. The rest of the page moves into the poster's place.
     // A window too narrow for artwork is why the logo counts as well.
     // An image that is still loading is lazy-hidden. It counts too, so the poster does not show until it is there.
+    // On computers, artwork that is still loading is nowhere on the page, so detail-poster.js marks the poster.
     private const string HideDetailPosterStyle = """
-        <style>:is(.layout-desktop, .layout-mobile) body:has(.backgroundContainer.withBackdrop, #itemDetailPage:not(.hide) > :is(.itemBackdrop, .detailLogo:not(.hide)):is(.lazy-hidden, [style*="url"])) #itemDetailPage {
+        <style>:is(.layout-desktop, .layout-mobile) body:has(.backgroundContainer.withBackdrop, #itemDetailPage:not(.hide) > :is(.itemBackdrop, .detailLogo:not(.hide)):is(.lazy-hidden, [style*="url"]), #itemDetailPage:not(.hide) [data-extended-artwork="expected"]) #itemDetailPage {
             --extended-poster: 0; /* tells a theme */
             .detailImageContainer { display: none; }
             .infoWrapper { padding-inline-start: 0 !important; }
         }
-        .layout-desktop body:has(.backgroundContainer.withBackdrop, #itemDetailPage:not(.hide) > :is(.itemBackdrop, .detailLogo:not(.hide)):is(.lazy-hidden, [style*="url"])) #itemDetailPage {
+        .layout-desktop body:has(.backgroundContainer.withBackdrop, #itemDetailPage:not(.hide) > :is(.itemBackdrop, .detailLogo:not(.hide)):is(.lazy-hidden, [style*="url"]), #itemDetailPage:not(.hide) [data-extended-artwork="expected"]) #itemDetailPage {
             .detailRibbon, .detailPagePrimaryContent { padding-inline-start: 3.3% !important; }
         }</style>
         """;
@@ -222,7 +223,7 @@ public sealed class WebClientPageMiddleware : IStartupFilter
             + (settings.HideCardMenuButton ? HideCardMenuButtonStyle : string.Empty)
             + (settings.HidePersonCardButtons ? HidePersonCardButtonsStyle : string.Empty)
             + (settings.HidePhoneCardButtons ? HidePhoneCardButtonsStyle : string.Empty)
-            + (settings.HideDetailPoster ? HideDetailPosterStyle : string.Empty)
+            + (settings.HideDetailPoster ? $"{HideDetailPosterStyle}<script>{ReadResource("detail-poster.js")}</script>" : string.Empty)
             + (settings.HideDetailTitle ? HideDetailTitleStyle : string.Empty)
             + (settings.HideDetailTitle && theme != Theme.None ? HideDetailTitleInThemeStyle : string.Empty)
             + (settings.ColorRatings ? $"{RatingColorsStyle}<script>{ReadResource("rating-colors.js")}</script>" : string.Empty)

@@ -38,6 +38,7 @@ flowchart LR
 | Track names script | Shortens the audio and subtitle names on an item's page and in the player to the language's code | `src/Jellyfin.Plugin.Extended/track-names.js` |
 | Quality badges script | Shows an item's video and audio channels as badges and shortens the version names | `src/Jellyfin.Plugin.Extended/quality-badges.js` |
 | Collapse details script | Hides an item's credits and tags behind a Show more button | `src/Jellyfin.Plugin.Extended/collapse-details.js` |
+| Detail poster script | Marks an item's poster until it's known whether artwork comes, for the setting that hides the poster | `src/Jellyfin.Plugin.Extended/detail-poster.js` |
 | Menu position script | Opens a menu under or above its button instead of over it | `src/Jellyfin.Plugin.Extended/menu-position.js` |
 | Device API | Reads and sets the calling device's mode, using the device its token was issued to | `src/Jellyfin.Plugin.Extended/HdrOverrideController.cs` |
 | Admin API and page | Lists every device and sets any device's mode, for admins only | `src/Jellyfin.Plugin.Extended/AdminDevicesController.cs`, `Web/devices.html` |
