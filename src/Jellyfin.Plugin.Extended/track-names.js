@@ -60,7 +60,7 @@
         return used[key] > 1 ? name + ' ' + used[key] : name;
     }
 
-    // The text that covers a list's own. It starts empty, which hides the full name until the short one is known.
+    // The text that covers a list's own. It starts empty, which hides the list until the short name is known.
     function coverOf(select) {
         var chosen = select.previousElementSibling;
         if (!chosen || !chosen.matches('.extendedChosen')) {
@@ -194,6 +194,9 @@
         }
     });
 
+    // The item from the last answer. It has all versions, so choosing another one shows its names at once.
+    var last = {};
+
     // The web client writes new options for each item and version. They don't say which part is the language, so ask the server.
     new MutationObserver(function () {
         followPlayer();
@@ -208,9 +211,14 @@
             coverOf(option.parentElement).textContent = '';
         });
         var page = options[0].closest('.trackSelections');
+        if (last.id === id) {
+            rename(page, options, last.item);
+        }
+
         Promise.resolve().then(function () {
             return ApiClient.getItem(ApiClient.getCurrentUserId(), id);
         }).then(function (item) {
+            last = { id: id, item: item };
             // Newer options are waiting for their own answer.
             if (options[0].isConnected) {
                 rename(page, options, item);
