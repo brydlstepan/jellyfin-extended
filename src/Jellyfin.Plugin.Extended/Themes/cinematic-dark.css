@@ -2,6 +2,7 @@
 
 /* Animations: backdrop parallax, blur behind the menu */
 @keyframes cine-parallax { to { transform: translateY(-22vh); opacity: .2; } }
+@keyframes cine-artwork { to { translate: 0 20vh; opacity: .2; } }
 @keyframes cine-logo { to { translate: 0 12vh; } }
 @keyframes cine-bar { to { opacity: 1; } }
 @keyframes cine-leave { to { translate: 0 -40px; opacity: 0; visibility: hidden; } }
@@ -92,6 +93,7 @@
     backdrop-filter: blur(28px);
     mask: linear-gradient(#000, rgba(0, 0, 0, .92) 20%, rgba(0, 0, 0, .74) 36%, rgba(0, 0, 0, .5) 50%, rgba(0, 0, 0, .26) 64%, rgba(0, 0, 0, .08) 80%, transparent);
   }
+  &:root.layout-mobile .MuiAppBar-root::before, &:root.layout-mobile .MuiAppBar-root::after { bottom: -82px; } /* a tenth shorter on phones */
   @supports (animation-timeline: scroll()) { /* nothing to blur at the top of the page, so it fades in with the first scroll */
     .MuiAppBar-root::before, .MuiAppBar-root::after {
       opacity: 0;
@@ -104,9 +106,10 @@
   /* On an item's page the round buttons sit between the blur and the bar, so they are sharp and the bar's tooltips cover them.
      There the hidden spacer after the bar carries the blur. */
   .MuiAppBar-root + [aria-hidden="true"]::before, .MuiAppBar-root + [aria-hidden="true"]::after { display: none; }
-  &:root.layout-desktop body:has(#itemDetailPage:not(.hide)) .MuiAppBar-root { z-index: 1102; }
-  &:root.layout-desktop body:has(#itemDetailPage:not(.hide)) .MuiAppBar-root::before, &:root.layout-desktop body:has(#itemDetailPage:not(.hide)) .MuiAppBar-root::after { display: none; }
-  &:root.layout-desktop body:has(#itemDetailPage:not(.hide)) .MuiAppBar-root + [aria-hidden="true"]::before, &:root.layout-desktop body:has(#itemDetailPage:not(.hide)) .MuiAppBar-root + [aria-hidden="true"]::after { display: block; position: fixed; inset: 0 0 auto; z-index: 1100; height: calc(60px + 96px); }
+  &:root:is(.layout-desktop, .layout-mobile) body:has(#itemDetailPage:not(.hide)) .MuiAppBar-root { z-index: 1102; }
+  &:root:is(.layout-desktop, .layout-mobile) body:has(#itemDetailPage:not(.hide)) .MuiAppBar-root::before, &:root:is(.layout-desktop, .layout-mobile) body:has(#itemDetailPage:not(.hide)) .MuiAppBar-root::after { display: none; }
+  &:root:is(.layout-desktop, .layout-mobile) body:has(#itemDetailPage:not(.hide)) .MuiAppBar-root + [aria-hidden="true"]::before, &:root:is(.layout-desktop, .layout-mobile) body:has(#itemDetailPage:not(.hide)) .MuiAppBar-root + [aria-hidden="true"]::after { display: block; position: fixed; inset: 0 0 auto; z-index: 1100; height: calc(60px + 96px); }
+  &:root.layout-mobile body:has(#itemDetailPage:not(.hide)) .MuiAppBar-root + [aria-hidden="true"]::before, &:root.layout-mobile body:has(#itemDetailPage:not(.hide)) .MuiAppBar-root + [aria-hidden="true"]::after { height: calc(48px + 82px); } /* the bar is lower there */
   .alphaPicker-fixed-right { z-index: 1101; } /* above the bar (1100), so its blur doesn't dim the first letters */
   .MuiAppBar-root a.MuiButton-sizeMedium {
     padding: 0 1.1rem;
@@ -504,11 +507,24 @@
     mask: linear-gradient(transparent 25%, rgba(0, 0, 0, .08) 33%, rgba(0, 0, 0, .26) 42%, rgba(0, 0, 0, .5) 51%, rgba(0, 0, 0, .74) 60%, #000 75%);
   }
   .itemBackdrop:not([style*="url"])::after { display: none; } /* without its own artwork the fade would just leave an edge */
-  /* A third taller than stock on upright phones, also while the page loads, so that nothing jumps. The page has its name before it's known that there is no artwork. */
+  /* The artwork's height on phones. It's a third taller than stock on upright ones, also while the page loads, so that nothing jumps. The page has its name before it's known that there is no artwork. */
+  &:root.layout-mobile #itemDetailPage { --cine-phone-artwork: 40vh; }
+  @media (orientation: landscape) and (max-height: 31.25em) { &:root.layout-mobile #itemDetailPage { --cine-phone-artwork: 52vh; } }
   @media (orientation: portrait) and (max-width: 40em) {
-    &:root.layout-mobile .itemBackdrop { height: 40vh; }
-    &:root.layout-mobile #itemDetailPage:has(.nameContainer > *) .itemBackdrop:not(.lazy-hidden, [style*="url"]) { height: 30vh; }
+    &:root.layout-mobile #itemDetailPage:has(.nameContainer > *):has(> .itemBackdrop:not(.lazy-hidden, [style*="url"])) { --cine-phone-artwork: 30vh; }
   }
+  /* People have no artwork, so half of the empty space above their photo is enough. The rems make up for the part the photo already covers. */
+  #itemDetailPage:has(> .itemBackdrop:not([style*="url"])):has(.itemExternalLinks a:is([href*="/name/nm"], [href*="/person/"]), #itemBirthday:not(.hide), #itemBirthLocation:not(.hide), #itemDeathDate:not(.hide)) {
+    --cine-artwork: calc(23.25vh + 6.5rem);
+    @media (orientation: portrait) and (max-width: 40em) { --cine-phone-artwork: calc(15vh + 4.8rem); }
+    .itemExternalLinks { order: -1; } /* right under the name, not below all the films */
+    .layout-mobile & .itemExternalLinks { margin-top: 1rem !important; } /* clear of the photo */
+  }
+  &:root.layout-mobile .itemBackdrop { /* it fades out itself: a fade to one colour would end in an edge, as the page behind has a gradient */
+    height: var(--cine-phone-artwork);
+    mask: linear-gradient(#000 35%, rgba(0, 0, 0, .92) 45%, rgba(0, 0, 0, .74) 56%, rgba(0, 0, 0, .5) 67%, rgba(0, 0, 0, .26) 79%, rgba(0, 0, 0, .08) 91%, transparent);
+  }
+  &:root.layout-mobile .itemBackdrop::after { display: none; }
   &:root.layout-mobile .itemBackdrop.lazy-image-fadein-fast { animation-duration: .4s; }
   @media (max-width: 999px) { /* Jellyfin shows no artwork below 1000px, so don't leave room for it */
     &:root.layout-desktop .itemBackdrop:not([style*="url"]) { height: 13.5rem; }
@@ -516,25 +532,31 @@
   &:root.layout-desktop .detailLogo { inset: max(5rem, calc(var(--cine-artwork) - 7.2em - 16vh - 4rem)) 0 auto; margin-inline: auto; background-position: 50% 100%; filter: drop-shadow(0 1px 8px rgba(0, 0, 0, .45)); } /* centred, a little above the title row and never under the menu */
   /* Jellyfin hides the logo on phones and windows below 1100px. There it follows the artwork, or the empty space in its place. */
   &:root.layout-desktop .detailLogo { display: block; }
-  &:root.layout-mobile .detailLogo { display: block; position: relative; inset: auto; width: min(60vw, 20rem); height: 5rem; margin: -5.5rem auto .5rem; background-position: 50% 100%; filter: drop-shadow(0 1px 8px rgba(0, 0, 0, .45)); }
+  &:root.layout-mobile .detailLogo { display: block; position: relative; inset: auto; width: min(60vw, 20rem); height: 5rem; margin: calc(var(--cine-phone-artwork) / -2 - 2.5rem) auto calc(var(--cine-phone-artwork) / 2 - 2.5rem); filter: drop-shadow(0 1px 8px rgba(0, 0, 0, .45)); } /* in the middle of the artwork */
   @media (max-width: 999px) {
     &:root.layout-desktop .detailLogo { position: relative; inset: auto; width: min(60vw, 20rem); height: 5rem; margin: -9rem auto 7.9rem; }
   }
   &:root:is(.layout-desktop, .layout-mobile) .detailRibbon { background: none; }
   /* One column: name, then Play and the end time, then year and ratings. The end time sits in another
      box than the buttons, so the boxes are dissolved and everything is ordered in the ribbon itself. */
-  &:root.layout-desktop .detailRibbon { flex-wrap: wrap; align-content: flex-start; height: auto; z-index: auto; }
+  &:root:is(.layout-desktop, .layout-mobile) .detailRibbon { flex-wrap: wrap; align-content: flex-start; height: auto; padding-bottom: 0; z-index: auto; }
   /* stock lifts the ribbon over the rest, where its empty right side would catch the clicks meant for the audio and subtitle lists */
-  &:root.layout-desktop .detailRibbon :is(.infoWrapper, .itemMiscInfo-primary:not(.hide), .mainDetailButtons) { display: contents; }
-  &:root.layout-desktop .detailRibbon :is(.nameContainer, .itemMiscInfo-secondary) { flex: 0 0 100%; min-width: 0; }
+  &:root:is(.layout-desktop, .layout-mobile) .detailRibbon :is(.infoWrapper, .itemMiscInfo-primary:not(.hide), .mainDetailButtons) { display: contents; }
+  &:root:is(.layout-desktop, .layout-mobile) .detailRibbon :is(.nameContainer, .itemMiscInfo-secondary) { flex: 0 0 100%; min-width: 0; }
   &:root.layout-desktop .detailImageContainer .card { margin-inline-end: -25vw; } /* as on TV: the floating poster must not push the taller ribbon aside */
-  &:root.layout-desktop .detailRibbon::before, &:root.layout-desktop .detailRibbon::after { content: ""; order: 1; flex: 0 0 100%; height: 1rem; } /* start the row of buttons and the row of badges */
-  &:root.layout-desktop .detailRibbon .btnPlay { order: 2; }
-  &:root.layout-desktop .detailRibbon .endsAt { order: 3; margin-inline: .5em 1em; }
-  &:root.layout-desktop .detailRibbon .detailButton:not(.btnPlay) { order: 4; }
-  &:root.layout-desktop .detailRibbon::after { order: 5; height: .5rem; } /* the badges bring the other half, which also parts their lines */
-  &:root.layout-desktop .detailRibbon .mediaInfoItem:not(.endsAt) { order: 6; margin-top: .5rem; }
-  &:root.layout-desktop .detailRibbon .itemMiscInfo-secondary { order: 7; }
+  &:root:is(.layout-desktop, .layout-mobile) .detailRibbon::before, &:root:is(.layout-desktop, .layout-mobile) .detailRibbon::after { content: ""; order: 1; flex: 0 0 100%; height: 1rem; } /* start the row of buttons and the row of badges */
+  &:root:is(.layout-desktop, .layout-mobile) .detailRibbon .btnPlay { order: 2; }
+  &:root:is(.layout-desktop, .layout-mobile) .detailRibbon .endsAt { order: 3; margin-inline: .5em 1em; }
+  &:root:is(.layout-desktop, .layout-mobile) .detailRibbon .detailButton:not(.btnPlay) { order: 4; }
+  &:root:is(.layout-desktop, .layout-mobile) .detailRibbon::after { order: 5; } /* the badges add half as much, which also parts their lines */
+  &:root:is(.layout-desktop, .layout-mobile) .detailRibbon .mediaInfoItem:not(.endsAt) { order: 6; margin-top: .5rem; }
+  &:root:is(.layout-desktop, .layout-mobile) .detailRibbon .itemMiscInfo-secondary { order: 7; }
+  /* Phones keep this centred, but stock hides the end time there. A poster that stays, such as a person's, keeps its room on the left; the plugin sets --extended-poster to 0 when it hides it. */
+  &:root.layout-mobile .detailRibbon { display: flex; align-items: center; justify-content: center; padding-inline: calc(5% + (30vw + 1rem) * var(--extended-poster, 1)) 5%; }
+  &:root.layout-mobile .detailRibbon .endsAt { display: block; margin: 0; margin-inline-start: 1em; }
+  &:root.layout-mobile .detailRibbon .btnPlay { margin-inline-end: 0 !important; }
+  &:root.layout-mobile .detailRibbon .mediaInfoItem.mediaInfoItem:not(.endsAt) { margin-inline: .375em; }
+  &:root.layout-mobile .detailImageContainer .card { inset-inline-start: 5%; bottom: .5rem; }
   .itemName { color: var(--jf-palette-text-primary); }
   &:root.layout-desktop .itemName.parentNameLast { font-size: 2.2em; font-weight: 700; letter-spacing: -.02em; }
   /* Year, length and age rating as pills */
@@ -593,6 +615,7 @@
   .itemDetailPage .itemMiscInfo > .mediaInfoItem::before, .itemDetailPage .itemMiscInfo .starIcon { translate: 0 1px; } /* level with the letters */
   .itemDetailPage .itemGenres { margin: 0; } /* empty, as the genres are in the credits */
   .itemDetailPage .overview { line-height: 1.7; margin-bottom: 0; } /* the paragraph inside has its own gap */
+  .itemDetailPage .detailPagePrimaryContent { padding-top: 0; } /* the text has its own gap to the badges */
   .itemDetailPage .tagline { margin-bottom: 0; font-size: 1.35em; font-weight: 600; }
   .itemDetailPage .tagline:not(.hide) + .overview { margin-top: 0; } /* the paragraph inside brings its own gap */
   .mainDetailButtons .btnPlay {
@@ -620,7 +643,7 @@
   .mainDetailButtons > :nth-last-child(8 of .detailButton:not(.hide)) { --cine-nth: 7; }
   .mainDetailButtons > :nth-last-child(9 of .detailButton:not(.hide)) { --cine-nth: 8; }
   .mainDetailButtons > :nth-last-child(10 of .detailButton:not(.hide)) { --cine-nth: 9; }
-  &:root.layout-desktop .mainDetailButtons > .detailButton:not(.btnPlay, .btnReplay) {
+  &:root:is(.layout-desktop, .layout-mobile) .mainDetailButtons > .detailButton:not(.btnPlay, .btnReplay) {
     position: fixed;
     top: calc(96px - 1.2rem);
     inset-inline-end: calc(3.3% + 20px - 1.2rem + 3.2rem * var(--cine-nth, 0) + .72rem * min(var(--cine-nth, 0), 1)); /* in line with the profile picture and the icons beside it */
@@ -633,11 +656,15 @@
     color: var(--jf-palette-text-primary);
     filter: drop-shadow(0 1px 3px rgba(0, 0, 0, .5));
   }
-  &:root.layout-desktop .mainDetailButtons > .detailButton:not(.btnPlay, .btnReplay):is(:hover, :focus-visible) { background: rgba(160, 180, 230, .22); }
-  &:root.layout-desktop .mainDetailButtons > .detailButton:not(.btnPlay, .btnReplay) .detailButton-icon { font-size: 1.5rem !important; }
+  &:root.layout-mobile .mainDetailButtons > .detailButton:not(.btnPlay, .btnReplay) { /* the phone's menu is lower, with its icons closer together */
+    top: calc(72px - 1.2rem);
+    inset-inline-end: calc(3.3% + 20px - 1.2rem + 2.45rem * var(--cine-nth, 0) + .9rem * min(var(--cine-nth, 0), 1));
+  }
+  &:root:is(.layout-desktop, .layout-mobile) .mainDetailButtons > .detailButton:not(.btnPlay, .btnReplay):is(:hover, :focus-visible) { background: rgba(160, 180, 230, .22); }
+  &:root:is(.layout-desktop, .layout-mobile) .mainDetailButtons > .detailButton:not(.btnPlay, .btnReplay) .detailButton-icon { font-size: 1.5rem !important; }
   /* They leave with the page. Being fixed, they need the scroll position for that, and they fade before they reach the menu. */
   @supports (animation-timeline: scroll()) {
-    &:root.layout-desktop .mainDetailButtons > .detailButton:not(.btnPlay, .btnReplay) {
+    &:root:is(.layout-desktop, .layout-mobile) .mainDetailButtons > .detailButton:not(.btnPlay, .btnReplay) {
       animation: cine-leave linear both;
       animation-timeline: scroll(root);
       animation-range: 0 40px;
@@ -657,6 +684,18 @@
         animation-timeline: scroll(root);
         animation-range: 0 var(--cine-artwork);
       }
+      /* On phones the artwork is part of the page, so it moves down against the scrolling. */
+      &:root.layout-mobile :is(.itemBackdrop, .detailLogo) {
+        animation: cine-artwork linear both;
+        animation-timeline: scroll(root);
+        animation-range: 0 var(--cine-phone-artwork);
+      }
+      &:root.layout-mobile .itemBackdrop.lazy-image-fadein-fast { /* with Jellyfin's own fade-in */
+        animation: fadein .4s, cine-artwork linear both;
+        animation-timeline: auto, scroll(root);
+        animation-range: normal, 0 var(--cine-phone-artwork);
+      }
+      &:root.layout-mobile .detailLogo { animation-name: cine-logo; }
     }
   }
 

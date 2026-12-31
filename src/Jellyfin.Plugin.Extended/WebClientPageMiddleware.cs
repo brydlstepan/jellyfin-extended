@@ -50,12 +50,14 @@ public sealed class WebClientPageMiddleware : IStartupFilter
 
     // Only for items with artwork or a logo, so a person's page keeps its photo. The rest of the page moves into the poster's place.
     // A window too narrow for artwork is why the logo counts as well.
+    // An image that is still loading is lazy-hidden. It counts too, so the poster does not show until it is there.
     private const string HideDetailPosterStyle = """
-        <style>:is(.layout-desktop, .layout-mobile) body:has(.backgroundContainer.withBackdrop, #itemDetailPage:not(.hide) > :is(.itemBackdrop, .detailLogo:not(.hide))[style*="url"]) #itemDetailPage {
+        <style>:is(.layout-desktop, .layout-mobile) body:has(.backgroundContainer.withBackdrop, #itemDetailPage:not(.hide) > :is(.itemBackdrop, .detailLogo:not(.hide)):is(.lazy-hidden, [style*="url"])) #itemDetailPage {
+            --extended-poster: 0; /* tells a theme */
             .detailImageContainer { display: none; }
             .infoWrapper { padding-inline-start: 0 !important; }
         }
-        .layout-desktop body:has(.backgroundContainer.withBackdrop, #itemDetailPage:not(.hide) > :is(.itemBackdrop, .detailLogo:not(.hide))[style*="url"]) #itemDetailPage {
+        .layout-desktop body:has(.backgroundContainer.withBackdrop, #itemDetailPage:not(.hide) > :is(.itemBackdrop, .detailLogo:not(.hide)):is(.lazy-hidden, [style*="url"])) #itemDetailPage {
             .detailRibbon, .detailPagePrimaryContent { padding-inline-start: 3.3% !important; }
         }</style>
         """;
