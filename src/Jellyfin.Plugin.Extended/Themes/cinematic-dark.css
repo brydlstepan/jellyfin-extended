@@ -453,11 +453,11 @@
   .personCard .cardOverlayButton-br.cardOverlayButton-br { right: 0; left: 0; justify-content: center; } /* the corner lies outside the circle */
   .personCard .cardText + .cardText { padding-top: .5em; }
 
-  /* Larger posters on wide screens (stock rows: 11.6vw and 10.41vw; stock library: 9 per line) */
-  @media (min-width: 100em) { &:root.layout-desktop .overflowPortraitCard { width: 13.3vw; } }
-  @media (min-width: 120em) {
-    &:root.layout-desktop .overflowPortraitCard { width: 12.4vw; }
-    &:root.layout-desktop .libraryPage .vertical-wrap > .portraitCard { width: 12.5%; }
+  /* More, smaller cards on ultrawide screens, where stock's grow with the window: about 11 posters or 7 wide cards in a row, 12 posters per line in a library */
+  @media (min-width: 200em) {
+    &:root.layout-desktop :is(.overflowPortraitCard, .overflowSquareCard) { width: 8.4vw; }
+    &:root.layout-desktop .overflowBackdropCard { width: 13.2vw; }
+    &:root.layout-desktop .libraryPage .vertical-wrap > .portraitCard { width: 8.333%; }
   }
 
   @media (max-width: 40em) { &:root.layout-desktop .alphaPicker-fixed-right { margin-top: 12px; } } /* as much as the bar is taller, or the first letter lies on a button */
@@ -504,6 +504,7 @@
     mask: linear-gradient(transparent 25%, rgba(0, 0, 0, .08) 33%, rgba(0, 0, 0, .26) 42%, rgba(0, 0, 0, .5) 51%, rgba(0, 0, 0, .74) 60%, #000 75%);
   }
   .itemBackdrop:not([style*="url"])::after { display: none; } /* without its own artwork the fade would just leave an edge */
+  @media (orientation: portrait) and (max-width: 40em) { &:root.layout-mobile .itemBackdrop[style*="url"] { height: 40vh; } } /* a third taller than stock on upright phones */
   @media (max-width: 999px) { /* Jellyfin shows no artwork below 1000px, so don't leave room for it */
     &:root.layout-desktop .itemBackdrop:not([style*="url"]) { height: 13.5rem; }
   }
@@ -704,6 +705,7 @@
     .trackSelections .detailTrackSelect::picker-icon, .trackSelections .detailTrackSelect option::checkmark { display: none; }
     .trackSelections .detailTrackSelect::picker(select) {
       position-try-order: normal; /* below the field unless it only fits above */
+      position-visibility: always; /* on phones the page is as tall as the screen and clips its sides, so browsers take a field further down for hidden and hide its open list too */
       margin-block: 6px;
       padding: 6px;
       border: 1px solid rgba(255, 255, 255, .1);
